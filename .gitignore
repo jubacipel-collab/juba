@@ -21,3 +21,7 @@ www-fr/
 android-fr/.gradle/
 android-fr/build/
 android-fr/app/build/
+www-en/
+android-en/.gradle/
+android-en/build/
+android-en/app/build/

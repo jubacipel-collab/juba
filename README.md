@@ -33,3 +33,7 @@ cd android-math && gradle assembleRelease
 
 - المصادر: `tools/fr-lab.js` (التمارين والشاشات) و `packs-fr/` (الحروف، المقاطع، بطاقات القراءة، الأصوات، نصوص حيوانات الغابة، القاموس المصور، القواعد، الحوارات).
 - البناء: `python3 tools/make_fr.py` ينشئ `www-fr/` و `android-fr/`، ثم `gradle assembleRelease` داخل `android-fr` والتوقيع بالمفتاح نفسه.
+
+## تطبيق «My English ABC» (الإنجليزية)
+
+- المصدر: `tools/en-lab.js`. البناء: `python3 tools/make_en.py` ثم `gradle assembleRelease` داخل `android-en` والتوقيع بالمفتاح نفسه.
