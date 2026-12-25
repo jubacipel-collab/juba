@@ -51,6 +51,7 @@ function frSpoken(tok) {
     if (c === 'q') c = 'k';
     return c + v;
   }
+  if ((m = w.match(/^([bcdfghjklmnpqrstvwxz]{1,2})(oi|ai|au|eau|in)$/))) return m[1] + { oi: 'oua', ai: 'è', au: 'o', eau: 'o', in: 'ain' }[m[2]];
   if (['ou', 'on', 'an', 'in', 'oi', 'un', 'en', 'om', 'am', 'im'].includes(w) && !(w === 'am' || w === 'im')) return w;
   if ((m = w.match(/^([aeiouyé])([bcdfgklmnpqrstvxz])$/))) {                  // syllabe inversée : am, or, il…
     const [, v, c] = m; return (v === 'y' ? 'i' : v) + (c === 's' ? 'sse' : c === 'r' || c === 'l' ? c + 'e' : c + 'e');
