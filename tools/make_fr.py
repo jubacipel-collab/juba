@@ -8,7 +8,9 @@ shutil.copy(os.path.join(ROOT, 'tools', 'fr-lab.js'), WF)
 # data from packs-fr/*.js
 data = subprocess.check_output(['node', '-e', """
 const a = require('./packs-fr/content.js'), b = require('./packs-fr/imagier.js'), c = require('./packs-fr/fiches.js');
-process.stdout.write(JSON.stringify(Object.assign({}, a, b, c)));"""], cwd=ROOT).decode('utf8')
+const SND = require('./packs-fr/audio/index.json');
+process.stdout.write(JSON.stringify(Object.assign({ SND }, a, b, c)));"""], cwd=ROOT).decode('utf8')
+shutil.copytree(os.path.join(ROOT, 'packs-fr', 'audio'), os.path.join(WF, 'snd'), ignore=shutil.ignore_patterns('*.json'))
 open(os.path.join(WF, 'fr-data.js'), 'w', encoding='utf8').write("'use strict';\nwindow.FR_DATA = " + data + ';\n')
 open(os.path.join(WF, 'books.js'), 'w', encoding='utf8').write("'use strict';\nwindow.BOOK_PACKS = [];\n")
 idx = open(os.path.join(WF, 'index.html'), encoding='utf8').read()
@@ -27,7 +29,7 @@ shutil.rmtree(AF, ignore_errors=True)
 shutil.copytree(A, AF, ignore=shutil.ignore_patterns('build', '.gradle', '*.keystore', 'local.properties'))
 g = open(os.path.join(AF, 'app', 'build.gradle'), encoding='utf8').read()
 g = g.replace('applicationId "dz.riyadiyati.app"', 'applicationId "dz.riyadiyati.fr"').replace("'../../www'", "'../../www-fr'")
-g = re.sub(r'versionCode \d+', 'versionCode 3', g); g = re.sub(r'versionName "[^"]+"', 'versionName "1.2"', g)
+g = re.sub(r'versionCode \d+', 'versionCode 4', g); g = re.sub(r'versionName "[^"]+"', 'versionName "1.3"', g)
 open(os.path.join(AF, 'app', 'build.gradle'), 'w', encoding='utf8').write(g)
 mf = os.path.join(AF, 'app', 'src', 'main', 'AndroidManifest.xml')
 mtxt = open(mf, encoding='utf8').read().replace('android:label="رياضياتي وأكثر"', 'android:label="Je lis en français"')

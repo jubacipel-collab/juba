@@ -51,6 +51,7 @@ function frSpoken(tok) {
     if (c === 'q') c = 'k';
     return c + v;
   }
+  if (['ou', 'on', 'an', 'in', 'oi', 'un', 'en', 'om', 'am', 'im'].includes(w) && !(w === 'am' || w === 'im')) return w;
   if ((m = w.match(/^([aeiouyé])([bcdfgklmnpqrstvxz])$/))) {                  // syllabe inversée : am, or, il…
     const [, v, c] = m; return (v === 'y' ? 'i' : v) + (c === 's' ? 'sse' : c === 'r' || c === 'l' ? c + 'e' : c + 'e');
   }
@@ -59,8 +60,18 @@ function frSpoken(tok) {
   return tok;
 }
 const REALW = new Set(['et', 'es', 'as', 'est', 'en', 'un', 'on', 'ou', 'où', 'au', 'eu', 'ai']);
+window.frSpokenPublic = t => frSpoken(t);
 const frText = t => { const x = String(t).trim(); if (/\s/.test(x) || REALW.has(x.toLowerCase())) return t; return frSpoken(x); };
-const _speak0 = speak; speak = (t, lang) => _speak0(lang === 'fr' ? frText(t) : t, lang); // toutes les lectures françaises passent par ici
+// Lettres et syllabes isolées : sons enregistrés (voix française de synthèse fixe, toujours la même prononciation).
+const SND = FRD.SND || {}; let sndA = null;
+function playClip(tok) {
+  const f = SND[tok]; if (!f || !S.voice) return false;
+  try { if (sndA) sndA.pause(); sndA = new Audio('snd/' + f); sndA.playbackRate = Math.max(.8, Math.min(1.25, rateOf('fr') / .6)); const pr = sndA.play(); if (pr && pr.catch) pr.catch(() => _speak0(frText(tok), 'fr')); return true; } catch (e) { return false; }
+}
+const _speak0 = speak; speak = (t, lang) => {   // toutes les lectures françaises passent par ici
+  if (lang === 'fr') { const x = String(t).trim().toLowerCase(); if (!/\s/.test(x) && !REALW.has(x) && playClip(x)) return; return _speak0(frText(t), lang); }
+  return _speak0(t, lang);
+};
 const frSay = t => speak(t, 'fr');
 const wordsOf = s => String(s).split(/\s+/).filter(Boolean).reduce((a, w) => { if (/^[.,!?;:»]+$/.test(w) && a.length) a[a.length - 1] += '\u00a0' + w; else a.push(w); return a; }, []);
 const clean = w => w.replace(/[.,!?;:«»"\u00a0]/g, '');
