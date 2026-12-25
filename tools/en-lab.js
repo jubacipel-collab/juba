@@ -30,6 +30,29 @@ document.head.append(h('style', null, `
 
 /* ---------- helpers ---------- */
 const enP = (en, ar) => h('div', { class: 'enp' }, en, ar ? h('div', { class: 'ar' }, ar) : null);
+// British English: every phrase of the app is recorded (en-GB voice); unknown pieces (a child's name…) use the phone's voice.
+const ESND = window.EN_SND || {}; let eA = null, eSeq = 0;
+const enKey0 = x => String(x).replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200d\u20e3]/gu, '').replace(/[«»"]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim().toLowerCase();
+const enKey = x => { let k = enKey0(x); let m; if ((m = k.match(/^([a-z])\1$/))) k = m[1]; else if ((m = k.match(/^\d+ ([a-z]+)$/))) k = m[1]; return k; };
+const enPieces = t => String(t).replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200d\u20e3]/gu, '').replace(/[←=]/g, ',').replace(/،/g, ',').replace(/[—–]/g, ',').split(/\s*[,:;]\s*|(?<=[.!?])\s+/).map(x => x.trim()).flatMap(x => /^([a-z]\s+)+[a-z]$/i.test(x) ? x.split(/\s+/) : [x]).filter(x => /[a-z0-9]/i.test(x));
+function enClip(k, then) {
+  const f = ESND[k]; if (!f || !S.voice) return false;
+  try { if (eA) { eA.onended = null; eA.pause(); } const a = eA = new Audio('snd/' + f); a.playbackRate = Math.max(.8, Math.min(1.25, rateOf('en') / .6));
+    let done = false; const fin = () => { if (done) return; done = true; then && then(); }; a.onended = () => later(fin, 120); later(fin, 6000);
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { done = true; _enTts(k, then); }); return true; } catch (e) { return false; }
+}
+const _enSpeak0 = speak;
+function _enTts(x, then) { _enSpeak0(x, 'en'); if (then) later(then, (350 + x.length * 75) / Math.max(.5, rateOf('en') / .6)); }
+speak = (t, lang) => {
+  if (lang !== 'en') return _enSpeak0(t, lang);
+  const my = ++eSeq; const whole = enKey(t);
+  if (!S.voice || !whole) return;
+  if (ESND[whole]) { enClip(whole); return; }
+  const parts = enPieces(t); let i = 0;
+  const next = () => { if (my !== eSeq || i >= parts.length) return; const x = parts[i++]; const k = enKey(x); if (ESND[k] && enClip(k, next)) return; _enTts(x, next); };
+  next();
+};
+window.enKey = enKey; window.enPieces = enPieces;
 const enSay = t => speak(t, 'en');
 const wordsOf = s => String(s).split(/\s+/).filter(Boolean);
 const clean = w => w.replace(/[.,!?;:"]/g, '');
@@ -65,7 +88,7 @@ const shapeSvg = (d, c = '#8e6cff') => { const s = document.createElementNS('htt
 const TOYS = [['book', '📕'], ['balloon', '🎈'], ['ball', '⚽'], ['car', '🚗'], ['bicycle', '🚲'], ['kite', '🎏'], ['teddy bear', '🧸'], ['train', '🚆'], ['robot', '🤖'], ['drum', '🥁']].filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i);
 const ANIMALS = [['dog', '🐶'], ['cat', '🐱'], ['cow', '🐄'], ['duck', '🦆'], ['pig', '🐷'], ['bird', '🐦'], ['rabbit', '🐰'], ['horse', '🐴'], ['monkey', '🐒'], ['lion', '🦁'], ['fish', '🐟'], ['frog', '🐸']];
 const BODY1 = [['head', '🙂'], ['nose', '👃'], ['mouth', '👄'], ['face', '😀'], ['hand', '✋'], ['foot', '🦶'], ['knee', '🦵'], ['finger', '☝️'], ['elbow', '💪'], ['tooth', '🦷']];
-const BODY2 = [['eyes', '👀'], ['ears', '👂👂'], ['arms', '💪💪'], ['legs', '🦵🦵'], ['hands', '🙌'], ['feet', '🦶🦶'], ['toes', '🦶'], ['shoulders', '🤷']];
+const BODY2 = [['eyes', '👀'], ['ears', '👂👂'], ['arms', '💪💪'], ['legs', '🦵🦵'], ['hands', '🙌'], ['feet', '🦶🦶'], ['toes', '👣'], ['shoulders', '🤷']];
 const CAN = [['walk', '🚶'], ['run', '🏃'], ['jump', '🤸'], ['swim', '🏊'], ['sing', '🎤'], ['dance', '💃'], ['hop', '🐇'], ['climb', '🧗'], ['read', '📖'], ['draw', '🎨'], ['ride a bike', '🚴'], ['clap', '👏']];
 const DIRS = [['Up!', '⬆️'], ['Down!', '⬇️'], ['In!', '📥'], ['Out!', '📤'], ['Turn around!', '🔄'], ['Stop!', '🛑'], ['Go!', '🚦']];
 
@@ -83,7 +106,7 @@ const LESSONS = [
   ['P', [['pig', '🐷'], ['pencil', '✏️'], ['peach', '🍑'], ['pizza', '🍕']], 'plural', 'What are they? They’re dogs.', [['What are they?', "They're dogs."], ['What are they?', "They're cats."]]],
   ['T', [['telephone', '☎️'], ['taxi', '🚕'], ['train', '🚆'], ['truck', '🚚']], 'plural2', 'What are they? They’re cars.', [['What are they?', "They're cars."], ['What are they?', "They're balls."]]],
   ['V', [['violin', '🎻'], ['van', '🚐'], ['vase', '🏺'], ['volcano', '🌋']], 'color', 'What color is it? It’s blue.', [['What color is it?', "It's blue."], ['What color is it?', "It's red."]]],
-  ['Z', [['zebra', '🦓'], ['zipper', '🤐'], ['zero', '0️⃣'], ['zoo', '🦁']], 'color2', 'What color is it? It’s pink.', [['What color is it?', "It's pink."], ['What color is it?', "It's purple."]]],
+  ['Z', [['zebra', '🦓'], ['zipper', '🤐'], ['zero', '0️⃣'], ['zigzag', '〰️']], 'color2', 'What color is it? It’s pink.', [['What color is it?', "It's pink."], ['What color is it?', "It's purple."]]],
   ['F', [['fox', '🦊'], ['fish', '🐟'], ['foot', '🦶'], ['frog', '🐸']], 'shape', 'What shape is it? It’s a circle.', [['What shape is it?', "It's a circle."], ['What shape is it?', "It's a square."]]],
   ['L', [['lion', '🦁'], ['lemon', '🍋'], ['lamb', '🐑'], ['leaf', '🍃']], 'shape2', 'What shape is it? It’s a star.', [['What shape is it?', "It's a star."], ['What shape is it?', "It's a heart."]]],
   ['M', [['monkey', '🐒'], ['moon', '🌙'], ['man', '👨'], ['milk', '🥛']], 'morning', 'Good morning! Good night!', [['Good morning!', 'Good morning!'], ['Good night!', 'Good night!']]],
@@ -125,7 +148,7 @@ G.enTopic = (lvl, p = {}) => {
     return choiceEx({ en: 'How many?', ar: 'كَمْ عَدَدُهَا؟ عُدَّ بِالْإِنْجِلِيزِيَّة', say: "Let's count! How many?", top: a => a.append(h('div', { class: 'dots' }, h('span', { class: 'emo' }, e.repeat(n)))), opts: ops.map(x => lvl === 3 ? NUM[x] : x + ' ' + NUM[x]), ans: lvl === 3 ? NUM[n] : n + ' ' + NUM[n], explain: Array.from({ length: n }, (_, i) => NUM[i + 1]).join(', ') });
   }
   if (t === 'age') { const n = R.int(3, 9); return choiceEx({ en: 'How old are you?', ar: 'كَمْ عُمْرُك؟ (عُدَّ الشُّمُوع)', say: 'How old are you?', top: a => a.append(h('div', { class: 'dots' }, '🎂'), h('div', { class: 'dots' }, '🕯️'.repeat(n))), opts: [n, ...R.sample([3, 4, 5, 6, 7, 8, 9].filter(x => x !== n), n2)].map(x => `I'm ${NUM[x]}.`), ans: `I'm ${NUM[n]}.`, explain: `I'm ${NUM[n]}. 🎂` }); }
-  if (t === 'whatIs') { const pool = TOYS.concat(ALLW.slice(0, 20)); const it = R.pick(TOYS); const o = pick3(pool, it, n2); return choiceEx({ en: 'What is it?', ar: 'مَا هَذَا؟', say: 'What is it?', top: a => a.append(emoBig(it[1])), opts: o.map(x => `It's ${art(x[0])} ${x[0]}.`), ans: `It's ${art(it[0])} ${it[0]}.`, explain: `It's ${art(it[0])} ${it[0]}.` }); }
+  if (t === 'whatIs') { const pool = TOYS.concat(ANIMALS); const it = R.pick(TOYS); const o = pick3(pool, it, n2); return choiceEx({ en: 'What is it?', ar: 'مَا هَذَا؟', say: 'What is it?', top: a => a.append(emoBig(it[1])), opts: o.map(x => `It's ${art(x[0])} ${x[0]}.`), ans: `It's ${art(it[0])} ${it[0]}.`, explain: `It's ${art(it[0])} ${it[0]}.` }); }
   if (t === 'plural' || t === 'plural2') {
     const pool = t === 'plural' ? ANIMALS : TOYS.filter(x => !/ /.test(x[0]) && x[0] !== 'yo-yo'); const it = R.pick(pool); const many = lvl > 1 ? R.chance(.6) : true;
     const pl = w => w === 'fish' ? 'fish' : w + 's'; const ans = many ? `They're ${pl(it[0])}.` : `It's ${art(it[0])} ${it[0]}.`; const o = pick3(pool, it, n2).map(x => `They're ${pl(x[0])}.`);
