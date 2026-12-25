@@ -62,41 +62,41 @@ const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const COLORS = [['red', '#ef3b3b'], ['blue', '#2f7bff'], ['yellow', '#ffd21f'], ['green', '#25b45a'], ['orange', '#ff8a1f'], ['purple', '#8e4ad8'], ['pink', '#ff7fbf'], ['brown', '#8b5a2b'], ['black', '#222'], ['white', '#fff']];
 const SHAPES = [['circle', '<circle cx="50" cy="50" r="40"/>'], ['square', '<rect x="12" y="12" width="76" height="76"/>'], ['triangle', '<polygon points="50,8 92,88 8,88"/>'], ['rectangle', '<rect x="4" y="26" width="92" height="48"/>'], ['star', '<polygon points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38"/>'], ['heart', '<path d="M50 88 L12 50 A20 20 0 0 1 50 22 A20 20 0 0 1 88 50 Z"/>'], ['diamond', '<polygon points="50,4 92,50 50,96 8,50"/>'], ['oval', '<ellipse cx="50" cy="50" rx="44" ry="30"/>']];
 const shapeSvg = (d, c = '#8e6cff') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('width', '120'); s.setAttribute('height', '120'); s.innerHTML = `<g fill="${c}" stroke="#2b2340" stroke-width="3">${d}</g>`; s.style.display = 'block'; s.style.margin = '6px auto'; return s; };
-const TOYS = [['book', '📕'], ['balloon', '🎈'], ['ball', '⚽'], ['doll', '🪆'], ['car', '🚗'], ['bicycle', '🚲'], ['yo-yo', '🪀'], ['kite', '🪁'], ['teddy bear', '🧸'], ['train', '🚆'], ['robot', '🤖'], ['top', '🪀']].filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i);
+const TOYS = [['book', '📕'], ['balloon', '🎈'], ['ball', '⚽'], ['car', '🚗'], ['bicycle', '🚲'], ['kite', '🎏'], ['teddy bear', '🧸'], ['train', '🚆'], ['robot', '🤖'], ['drum', '🥁']].filter((x, i, a) => a.findIndex(y => y[1] === x[1]) === i);
 const ANIMALS = [['dog', '🐶'], ['cat', '🐱'], ['cow', '🐄'], ['duck', '🦆'], ['pig', '🐷'], ['bird', '🐦'], ['rabbit', '🐰'], ['horse', '🐴'], ['monkey', '🐒'], ['lion', '🦁'], ['fish', '🐟'], ['frog', '🐸']];
 const BODY1 = [['head', '🙂'], ['nose', '👃'], ['mouth', '👄'], ['face', '😀'], ['hand', '✋'], ['foot', '🦶'], ['knee', '🦵'], ['finger', '☝️'], ['elbow', '💪'], ['tooth', '🦷']];
 const BODY2 = [['eyes', '👀'], ['ears', '👂👂'], ['arms', '💪💪'], ['legs', '🦵🦵'], ['hands', '🙌'], ['feet', '🦶🦶'], ['toes', '🦶'], ['shoulders', '🤷']];
 const CAN = [['walk', '🚶'], ['run', '🏃'], ['jump', '🤸'], ['swim', '🏊'], ['sing', '🎤'], ['dance', '💃'], ['hop', '🐇'], ['climb', '🧗'], ['read', '📖'], ['draw', '🎨'], ['ride a bike', '🚴'], ['clap', '👏']];
-const DIRS = [['Up!', '⬆️'], ['Down!', '⬇️'], ['In!', '📥'], ['Out!', '📤'], ['Turn around!', '🔄'], ['Stop!', '🛑'], ['Go!', '🟢']];
+const DIRS = [['Up!', '⬆️'], ['Down!', '⬇️'], ['In!', '📥'], ['Out!', '📤'], ['Turn around!', '🔄'], ['Stop!', '🛑'], ['Go!', '🚦']];
 
 // 29 lessons: [letter, words [word, emoji], expression id, dialogue pairs]
 const LESSONS = [
   ['A', [['ant', '🐜'], ['apple', '🍎'], ['alligator', '🐊'], ['airplane', '✈️']], 'greet', 'Hi! Hello!', [['Hi!', 'Hello!'], ['Hello!', 'Hi!']]],
   ['E', [['egg', '🥚'], ['elephant', '🐘'], ['elbow', '💪'], ['envelope', '✉️']], 'name', "What's your name?", [["What's your name?", "I'm Sam."], ["What's your name?", "I'm Youba."], ["What's your name?", "I'm Lina."]]],
-  ['I', [['ink', '🖋️'], ['igloo', '🛖'], ['insect', '🐞'], ['iguana', '🦎']], 'fine', 'How are you?', [['How are you?', "I'm fine, thank you."], ['Hi! How are you?', "I'm fine."]]],
+  ['I', [['ink', '🖋️'], ['ill', '🤒'], ['insect', '🐞'], ['iguana', '🦎']], 'fine', 'How are you?', [['How are you?', "I'm fine, thank you."], ['Hi! How are you?', "I'm fine."]]],
   ['O', [['octopus', '🐙'], ['orange', '🍊'], ['omelet', '🍳'], ['ox', '🐂']], 'whatIs', 'What is it? It’s a book.', [['What is it?', "It's a book."], ['What is it?', "It's a ball."]]],
-  ['U', [['umbrella', '☂️'], ['uncle', '👨'], ['up', '⬆️'], ['upside-down', '🙃']], 'whatIs', 'What is it? It’s a balloon.', [['What is it?', "It's a balloon."], ['What is it?', "It's a doll."]]],
+  ['U', [['umbrella', '☂️'], ['uncle', '👨'], ['up', '⬆️'], ['upside-down', '🙃']], 'whatIs', 'What is it? It’s a balloon.', [['What is it?', "It's a balloon."], ['What is it?', "It's a car."]]],
   ['B', [['bag', '👜'], ['bird', '🐦'], ['boy', '👦'], ['banana', '🍌']], 'count5', "Let's count! 1 – 5", [["Let's count!", 'OK! One, two, three, four, five.']]],
   ['C', [['cat', '🐱'], ['car', '🚗'], ['candy', '🍬'], ['cake', '🎂']], 'count10', "Let's count! 6 – 10", [["Let's count!", 'OK! Six, seven, eight, nine, ten.']]],
   ['D', [['dog', '🐶'], ['duck', '🦆'], ['dinosaur', '🦕'], ['door', '🚪']], 'howMany', 'How many?', [['How many?', 'Three!'], ['How many cats?', 'Five!']]],
   ['G', [['girl', '👧'], ['gorilla', '🦍'], ['game', '🎲'], ['goat', '🐐']], 'age', 'How old are you?', [['How old are you?', "I'm six."], ['How old are you?', "I'm seven."]]],
   ['P', [['pig', '🐷'], ['pencil', '✏️'], ['peach', '🍑'], ['pizza', '🍕']], 'plural', 'What are they? They’re dogs.', [['What are they?', "They're dogs."], ['What are they?', "They're cats."]]],
   ['T', [['telephone', '☎️'], ['taxi', '🚕'], ['train', '🚆'], ['truck', '🚚']], 'plural2', 'What are they? They’re cars.', [['What are they?', "They're cars."], ['What are they?', "They're balls."]]],
-  ['V', [['violin', '🎻'], ['van', '🚐'], ['vest', '🦺'], ['volcano', '🌋']], 'color', 'What color is it? It’s blue.', [['What color is it?', "It's blue."], ['What color is it?', "It's red."]]],
+  ['V', [['violin', '🎻'], ['van', '🚐'], ['vase', '🏺'], ['volcano', '🌋']], 'color', 'What color is it? It’s blue.', [['What color is it?', "It's blue."], ['What color is it?', "It's red."]]],
   ['Z', [['zebra', '🦓'], ['zipper', '🤐'], ['zero', '0️⃣'], ['zoo', '🦁']], 'color2', 'What color is it? It’s pink.', [['What color is it?', "It's pink."], ['What color is it?', "It's purple."]]],
-  ['F', [['fox', '🦊'], ['fish', '🐟'], ['foot', '🦶'], ['fan', '🪭']], 'shape', 'What shape is it? It’s a circle.', [['What shape is it?', "It's a circle."], ['What shape is it?', "It's a square."]]],
+  ['F', [['fox', '🦊'], ['fish', '🐟'], ['foot', '🦶'], ['frog', '🐸']], 'shape', 'What shape is it? It’s a circle.', [['What shape is it?', "It's a circle."], ['What shape is it?', "It's a square."]]],
   ['L', [['lion', '🦁'], ['lemon', '🍋'], ['lamb', '🐑'], ['leaf', '🍃']], 'shape2', 'What shape is it? It’s a star.', [['What shape is it?', "It's a star."], ['What shape is it?', "It's a heart."]]],
   ['M', [['monkey', '🐒'], ['moon', '🌙'], ['man', '👨'], ['milk', '🥛']], 'morning', 'Good morning! Good night!', [['Good morning!', 'Good morning!'], ['Good night!', 'Good night!']]],
-  ['N', [['nest', '🪺'], ['nose', '👃'], ['nut', '🥜'], ['notebook', '📓']], 'thanks', 'Thank you! You’re welcome.', [['Thank you!', "You're welcome."], ['Here you are.', 'Thank you!']]],
+  ['N', [['nurse', '👩‍⚕️'], ['nose', '👃'], ['nut', '🥜'], ['notebook', '📓']], 'thanks', 'Thank you! You’re welcome.', [['Thank you!', "You're welcome."], ['Here you are.', 'Thank you!']]],
   ['S', [['sun', '☀️'], ['sandwich', '🥪'], ['star', '⭐'], ['snake', '🐍']], 'body1', 'This is my head.', [['What is this?', 'This is my head.'], ['What is this?', 'This is my nose.']]],
-  ['X', [['box', '📦'], ['fox', '🦊'], ['six', '6️⃣'], ['x-ray', '🩻']], 'body2', 'These are my eyes.', [['What are these?', 'These are my eyes.'], ['What are these?', 'These are my ears.']]],
-  ['J', [['jam', '🍯'], ['jet', '✈️'], ['juice', '🧃'], ['jellyfish', '🪼']], 'body3', 'These are my arms.', [['What are these?', 'These are my arms.'], ['What are these?', 'These are my legs.']]],
-  ['K', [['kangaroo', '🦘'], ['kite', '🪁'], ['kitten', '🐱'], ['key', '🔑']], 'leftRight', 'This is my left hand.', [['Which hand?', 'This is my left hand.'], ['Which hand?', 'This is my right hand.']]],
+  ['X', [['box', '📦'], ['fox', '🦊'], ['six', '6️⃣'], ['taxi', '🚕']], 'body2', 'These are my eyes.', [['What are these?', 'These are my eyes.'], ['What are these?', 'These are my ears.']]],
+  ['J', [['jam', '🍯'], ['jet', '✈️'], ['juice', '🥤'], ['jeans', '👖']], 'body3', 'These are my arms.', [['What are these?', 'These are my arms.'], ['What are these?', 'These are my legs.']]],
+  ['K', [['kangaroo', '🦘'], ['king', '🤴'], ['kitten', '🐱'], ['key', '🔑']], 'leftRight', 'This is my left hand.', [['Which hand?', 'This is my left hand.'], ['Which hand?', 'This is my right hand.']]],
   ['H', [['hat', '🎩'], ['horse', '🐴'], ['house', '🏠'], ['heart', '❤️']], 'touch', 'Touch your shoulders.', [['Touch your head.', 'OK!'], ['Touch your nose.', 'OK!']]],
   ['Q', [['queen', '👸'], ['question', '❓'], ['quilt', '🛏️'], ['quiet', '🤫']], 'ouch', 'Ouch! I hurt my knee!', [['Ouch!', 'What’s wrong?'], ['What’s wrong?', 'I hurt my knee!']]],
   ['R', [['rabbit', '🐰'], ['radio', '📻'], ['rocket', '🚀'], ['rainbow', '🌈']], 'letsgo', "Let's go! Up! Down!", [["Let's go! Up!", 'OK!'], ["Let's go! Down!", 'OK!']]],
   ['W', [['watch', '⌚'], ['water', '💧'], ['woman', '👩'], ['whale', '🐋']], 'can1', 'I can walk.', [['What can you do?', 'I can walk.'], ['What can you do?', 'I can run.']]],
-  ['Y', [['yak', '🐃'], ['yarn', '🧶'], ['yo-yo', '🪀'], ['yellow', '🟡']], 'can2', 'I can swim.', [['What can you do?', 'I can swim.'], ['Can you sing?', 'Yes, I can!']]],
+  ['Y', [['yak', '🐃'], ['yarn', '🧶'], ['yes', '👍'], ['yellow', '💛']], 'can2', 'I can swim.', [['What can you do?', 'I can swim.'], ['Can you sing?', 'Yes, I can!']]],
 ];
 const ALLW = LESSONS.flatMap(l => l[1].map(([w, e]) => [w, e, l[0]]));
 const LETTER_SOUND = { A: 'a, a, ant', E: 'e, e, egg', I: 'i, i, ink', O: 'o, o, octopus', U: 'u, u, umbrella' };
@@ -139,7 +139,7 @@ G.enTopic = (lvl, p = {}) => {
     const say = one ? `This is my ${it[0]}.` : `These are my ${it[0]}.`; const o = pick3(pool, it, n2).map(x => one ? `This is my ${x[0]}.` : `These are my ${x[0]}.`);
     return choiceEx({ en: one ? 'What is this?' : 'What are these?', ar: 'This is my… لِوَاحِد، These are my… لِأَكْثَرَ مِنْ وَاحِد', say: one ? 'What is this?' : 'What are these?', top: a => a.append(emoBig(it[1])), opts: o, ans: say, explain: say });
   }
-  if (t === 'leftRight') { const left = R.chance(.5); return choiceEx({ en: 'Which hand is it?', ar: 'أَيُّ يَدٍ هَذِه؟ left يُسْرَى، right يُمْنَى', say: 'Which hand is it?', top: a => a.append(h('div', { class: 'dots', style: 'font-size:70px' }, left ? '🫲 ⬅️' : '➡️ 🫱')), opts: ['This is my left hand.', 'This is my right hand.'], ans: `This is my ${left ? 'left' : 'right'} hand.`, explain: left ? 'left ⬅️' : 'right ➡️' }); }
+  if (t === 'leftRight') { const left = R.chance(.5); return choiceEx({ en: 'Which hand is it?', ar: 'أَيُّ يَدٍ هَذِه؟ left يُسْرَى، right يُمْنَى', say: 'Which hand is it?', top: a => a.append(h('div', { class: 'dots', style: 'font-size:70px' }, left ? '👈 ⬅️' : '➡️ 👉')), opts: ['This is my left hand.', 'This is my right hand.'], ans: `This is my ${left ? 'left' : 'right'} hand.`, explain: left ? 'left ⬅️' : 'right ➡️' }); }
   if (t === 'touch') { const pool = BODY1.concat(BODY2).filter(x => x[0] !== 'toes'); const it = R.pick(pool); const o = pick3(pool, it, n2 + 1); return choiceEx({ en: `Touch your ${it[0]}!`, ar: 'اسْتَمِعْ وَالْمِسِ الصُّورَةَ الْمُنَاسِبَة', say: `Touch your ${it[0]}!`, top: a => a.append(bigSay(`Touch your ${it[0]}!`)), opts: o.map(x => x[1]), ans: it[1], explain: `Touch your ${it[0]}! ${it[1]}` }); }
   if (t === 'ouch') { const pool = BODY1.filter(x => !['face', 'mouth'].includes(x[0])); const it = R.pick(pool); const o = pick3(pool, it, n2); return choiceEx({ en: 'Ouch! What’s wrong?', ar: 'آه! أَيْنَ يُؤْلِمُك؟', say: "Ouch! What's wrong?", top: a => a.append(emoBig('😣 ' + it[1])), opts: o.map(x => `I hurt my ${x[0]}!`), ans: `I hurt my ${it[0]}!`, explain: `I hurt my ${it[0]}!` }); }
   if (t === 'letsgo') { const it = R.pick(DIRS); const o = pick3(DIRS, it, n2); return choiceEx({ en: "Let's go!", ar: 'مَا هَذَا الِاتِّجَاه؟', say: "Let's go! " + it[0], top: a => a.append(emoBig(it[1])), opts: lvl === 3 ? o.map(x => x[0]) : o.map(x => x[1]), ans: lvl === 3 ? it[0] : it[1], explain: `${it[0]} ${it[1]}` }); }
@@ -193,10 +193,10 @@ pack('phonics', '🔊', 'Phonics: letter sounds', 'أَصْوَاتُ الْحُ
     vocab: items.map(([w, e]) => ({ e, en: w })), modes: ['first', 'listen', 'missing'], gen: [gE('enLetter', { items }), gE('enLetter', { items }), gE('phonics', { letter: g[0].toLowerCase(), words: items.map(([w, e]) => ({ w, e })) }), gE('enDictee', { words: items })] }; }));
 pack('words', '🖼️', 'My words', 'كَلِمَاتِي', '#13b5b1', [
   ['nums', '🔢', 'Numbers 1 – 10', 'الْأَعْدَاد', NUM.slice(1).map((w, i) => [w, ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'][i]]), 'howMany'],
-  ['cols', '🎨', 'Colors', 'الْأَلْوَان', [['red', '🔴'], ['blue', '🔵'], ['yellow', '🟡'], ['green', '🟢'], ['orange', '🟠'], ['purple', '🟣'], ['brown', '🟤'], ['black', '⚫'], ['white', '⚪']], 'color2'],
+  ['cols', '🎨', 'Colors', 'الْأَلْوَان', [['red', '🔴'], ['blue', '🔵'], ['yellow', '💛'], ['green', '💚'], ['orange', '🧡'], ['purple', '💜'], ['brown', '🍫'], ['black', '⚫'], ['white', '⚪']], 'color2'],
   ['toys', '🧸', 'Toys', 'الْأَلْعَاب', TOYS, 'whatIs'],
   ['anim', '🐶', 'Animals', 'الْحَيَوَانَات', ANIMALS, 'plural'],
-  ['body', '🧍', 'My body', 'جِسْمِي', BODY1.concat(BODY2.filter(x => x[1].length < 3)), 'touch'],
+  ['body', '🙋', 'My body', 'جِسْمِي', BODY1.concat(BODY2.filter(x => x[1].length < 3)), 'touch'],
   ['acts', '🏃', 'I can…', 'أَسْتَطِيعُ أَنْ…', CAN, 'can2'],
 ].map(([id, ic, title, ar, ws, t]) => ({ id: 'w-' + id, ic, title, ar, read: { pic: ws }, vocab: ws.map(([w, e]) => ({ e, en: w })), modes: ['listen', 'wordToPic', 'picToWord', 'spell', 'matchPic'], gen: [gE('enTopic', { t }), gE('enTopic', { t }), gE('enDictee', { words: ws })] })));
 pack('stories', '📚', 'Little stories', 'قِصَصٌ قَصِيرَة', '#e07b39', STORIES.map(s => ({ id: s.id, ic: s.e, title: s.t, ar: 'أَقْرَأُ وَأَفْهَم', read: { big: s.e, text: s.lines }, sentences: s.lines,

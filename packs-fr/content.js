@@ -1,20 +1,20 @@
 // Contenu : alphabet, sons, mots en syllabes, animaux de la forêt, grammaire, dialogues
 // Alphabet et sons : liste de « Je lis en français » (page fournie par l'utilisateur), complétée.
-module.exports.ALPHA = [['A', 'avion', '✈️'], ['B', 'ballon', '🎈'], ['C', 'chat', '🐱'], ['D', 'dauphin', '🐬'], ['E', 'éléphant', '🐘'], ['F', 'fraise', '🍓'], ['G', 'gâteau', '🎂'], ['H', 'hibou', '🦉'], ['I', 'île', '🏝️'], ['J', 'jus', '🧃'], ['K', 'koala', '🐨'], ['L', 'lion', '🦁'], ['M', 'maison', '🏠'], ['N', 'nuage', '☁️'], ['O', 'orange', '🍊'], ['P', 'pomme', '🍎'], ['Q', 'quatre', '4️⃣'], ['R', 'robot', '🤖'], ['S', 'soleil', '☀️'], ['T', 'tortue', '🐢'], ['U', 'usine', '🏭'], ['V', 'vache', '🐄'], ['W', 'wagon', '🚃'], ['X', 'xylophone', '🎼'], ['Y', 'yoyo', '🪀'], ['Z', 'zèbre', '🦓']];
+module.exports.ALPHA = [['A', 'avion', '✈️'], ['B', 'ballon', '🎈'], ['C', 'chat', '🐱'], ['D', 'dauphin', '🐬'], ['E', 'éléphant', '🐘'], ['F', 'fraise', '🍓'], ['G', 'gâteau', '🎂'], ['H', 'hibou', '🦉'], ['I', 'île', '🏝️'], ['J', 'jus', '🥤'], ['K', 'koala', '🐨'], ['L', 'lion', '🦁'], ['M', 'maison', '🏠'], ['N', 'nuage', '☁️'], ['O', 'orange', '🍊'], ['P', 'pomme', '🍎'], ['Q', 'quatre', '4️⃣'], ['R', 'robot', '🤖'], ['S', 'soleil', '☀️'], ['T', 'tortue', '🐢'], ['U', 'usine', '🏭'], ['V', 'vache', '🐄'], ['W', 'wagon', '🚃'], ['X', 'xylophone', '🎼'], ['Y', 'yeux', '👀'], ['Z', 'zèbre', '🦓']];
 
 // Sons complexes : [son, mots [mot, emoji], phrase]
 module.exports.SONS = [
-  { s: 'ou', w: [['loup', '🐺'], ['poule', '🐔'], ['bouche', '👄'], ['roue', '🛞'], ['hibou', '🦉'], ['soupe', '🍲']], p: 'La poule rousse joue dans la cour.' },
+  { s: 'ou', w: [['loup', '🐺'], ['poule', '🐔'], ['bouche', '👄'], ['mouche', '🦟'], ['hibou', '🦉'], ['soupe', '🍲']], p: 'La poule rousse joue dans la cour.' },
   { s: 'on', w: [['ballon', '🎈'], ['mouton', '🐑'], ['pont', '🌉'], ['citron', '🍋'], ['avion', '✈️'], ['poisson', '🐟']], p: 'Le mouton est sur le pont.' },
-  { s: 'an', w: [['enfant', '🧒'], ['éléphant', '🐘'], ['dent', '🦷'], ['maman', '👩'], ['pantalon', '👖'], ['banc', '🪑']], p: "L'enfant chante avec maman." },
+  { s: 'an', w: [['enfant', '🧒'], ['éléphant', '🐘'], ['dent', '🦷'], ['maman', '👩'], ['pantalon', '👖'], ['banc', '💺']], p: "L'enfant chante avec maman." },
   { s: 'in', w: [['lapin', '🐰'], ['sapin', '🌲'], ['pain', '🍞'], ['main', '✋'], ['raisin', '🍇'], ['train', '🚆']], p: 'Le lapin mange du pain.' },
-  { s: 'ch', w: [['chat', '🐱'], ['cheval', '🐴'], ['chaise', '🪑'], ['vache', '🐄'], ['chien', '🐶'], ['chapeau', '👒']], p: 'Le chat de Charlotte est sur la chaise.' },
+  { s: 'ch', w: [['chat', '🐱'], ['cheval', '🐴'], ['chaise', '💺'], ['vache', '🐄'], ['chien', '🐶'], ['chapeau', '👒']], p: 'Le chat de Charlotte est sur la chaise.' },
   { s: 'oi', w: [['oiseau', '🐦'], ['poire', '🍐'], ['étoile', '⭐'], ['roi', '👑'], ['noix', '🌰'], ['toit', '🏠']], p: "Le roi regarde l'étoile le soir." },
-  { s: 'au', w: [['auto', '🚗'], ['saucisse', '🌭'], ['jaune', '🟡'], ['épaule', '💪'], ['dinosaure', '🦕'], ['chaussette', '🧦']], p: 'La chaussette jaune est sur l’auto.' },
+  { s: 'au', w: [['auto', '🚗'], ['saucisse', '🌭'], ['jaune', '💛'], ['épaule', '💪'], ['dinosaure', '🦕'], ['chaussette', '🧦']], p: 'La chaussette jaune est sur l’auto.' },
   { s: 'eau', w: [['gâteau', '🎂'], ['bateau', '⛵'], ['château', '🏰'], ['chapeau', '👒'], ['cadeau', '🎁'], ['oiseau', '🐦']], p: 'Le cadeau est un beau bateau.' },
   { s: 'eu', w: [['feu', '🔥'], ['bleu', '🔵'], ['fleur', '🌸'], ['cheveux', '💇'], ['deux', '2️⃣'], ['jeu', '🎲']], p: 'Il y a deux fleurs bleues.' },
-  { s: 'ai', w: [['lait', '🥛'], ['maison', '🏠'], ['fraise', '🍓'], ['balai', '🧹'], ['chaise', '🪑'], ['aigle', '🦅']], p: 'Je bois du lait à la maison.' },
-  { s: 'gn', w: [['montagne', '⛰️'], ['champignon', '🍄'], ['araignée', '🕷️'], ['cygne', '🦢'], ['peigne', '🪮'], ['ligne', '➖']], p: 'Le champignon pousse sur la montagne.' },
+  { s: 'ai', w: [['lait', '🥛'], ['maison', '🏠'], ['fraise', '🍓'], ['balai', '🧹'], ['chaise', '💺'], ['aigle', '🦅']], p: 'Je bois du lait à la maison.' },
+  { s: 'gn', w: [['montagne', '⛰️'], ['champignon', '🍄'], ['araignée', '🕷️'], ['cygne', '🦢'], ['vigne', '🍇'], ['ligne', '➖']], p: 'Le champignon pousse sur la montagne.' },
   { s: 'ill', w: [['fille', '👧'], ['feuille', '🍃'], ['chenille', '🐛'], ['abeille', '🐝'], ['bille', '🔮'], ['grenouille', '🐸']], p: "La chenille mange la feuille." },
   { s: 'é', w: [['bébé', '👶'], ['café', '☕'], ['épée', '🗡️'], ['fée', '🧚'], ['clé', '🔑'], ['vélo', '🚲']], p: 'Le bébé regarde le vélo.' },
   { s: 'è', w: [['mère', '👩'], ['frère', '👦'], ['chèvre', '🐐'], ['lièvre', '🐇'], ['flèche', '➡️'], ['zèbre', '🦓']], p: 'Mon frère regarde la chèvre.' },
@@ -23,7 +23,7 @@ module.exports.SONS = [
 // Mots découpés en syllabes (lecture syllabique)
 module.exports.SYLW = [['pa-pa', '👨'], ['ma-man', '👩'], ['ba-na-ne', '🍌'], ['to-ma-te', '🍅'], ['vé-lo', '🚲'], ['lu-ne', '🌙'], ['sou-ris', '🐭'], ['fro-ma-ge', '🧀'], ['pa-pil-lon', '🦋'], ['é-toi-le', '⭐'], ['ba-teau', '⛵'], ['ca-nard', '🦆'], ['pom-me', '🍎'], ['gi-ra-fe', '🦒'], ['fu-sée', '🚀'], ['gui-ta-re', '🎸'],
   ['mo-to', '🏍️'], ['sa-la-de', '🥗'], ['do-mi-no', '🁫'], ['ta-ble', '🍽️'], ['ro-bot', '🤖'], ['ca-rot-te', '🥕'], ['la-pin', '🐰'], ['ti-gre', '🐯'], ['ma-li-ne', '😉'], ['pi-ra-te', '🏴‍☠️'], ['ca-deau', '🎁'], ['ra-dis', '🌶️'], ['ti-roir', '🗄️'], ['ta-pis', '🧶'], ['ki-wi', '🥝'], ['so-fa', '🛋️'],
-  ['ju-pe', '👗'], ['ca-fé', '☕'], ['bé-bé', '👶'], ['li-vre', '📕'], ['mu-sée', '🏛️'], ['pi-zza', '🍕'], ['ro-se', '🌹'], ['vo-lant', '🛞'], ['é-lé-phant', '🐘'], ['ma-i-son', '🏠'], ['cha-peau', '👒'], ['a-vi-on', '✈️'], ['ba-lle', '⚽'], ['ro-be', '👗'], ['to-tue', '🐢']]
+  ['ju-pe', '👗'], ['ca-fé', '☕'], ['bé-bé', '👶'], ['li-vre', '📕'], ['mu-sée', '🏛️'], ['pi-zza', '🍕'], ['ro-se', '🌹'], ['é-lé-phant', '🐘'], ['ma-i-son', '🏠'], ['cha-peau', '👒'], ['a-vi-on', '✈️'], ['ba-lle', '⚽'], ['ro-be', '👗'], ['to-tue', '🐢']]
   .filter(([w]) => !['ma-i-son', 'a-vi-on', 'ba-lle', 'to-tue', 'ma-li-ne'].includes(w));
 
 // Les animaux de la forêt (transcription du livret ; questions de compréhension du livret avec réponses à choisir)
@@ -51,7 +51,7 @@ module.exports.FORET = [
 ];
 
 // Grammaire : noms avec genre (m/f) pour un/une, le/la
-module.exports.NOMS = [['chat', 'm', '🐱'], ['chien', 'm', '🐶'], ['pomme', 'f', '🍎'], ['banane', 'f', '🍌'], ['ballon', 'm', '⚽'], ['maison', 'f', '🏠'], ['vélo', 'm', '🚲'], ['voiture', 'f', '🚗'], ['livre', 'm', '📕'], ['fleur', 'f', '🌸'], ['lapin', 'm', '🐰'], ['tortue', 'f', '🐢'], ['gâteau', 'm', '🎂'], ['fraise', 'f', '🍓'], ['bateau', 'm', '⛵'], ['fille', 'f', '👧'], ['garçon', 'm', '👦'], ['vache', 'f', '🐄'], ['soleil', 'm', '☀️'], ['lune', 'f', '🌙'], ['cheval', 'm', '🐴'], ['robe', 'f', '👗'], ['crayon', 'm', '✏️'], ['chaise', 'f', '🪑'], ['train', 'm', '🚆'], ['poule', 'f', '🐔'], ['arbre', 'm', '🌳'], ['étoile', 'f', '⭐'], ['avion', 'm', '✈️'], ['orange', 'f', '🍊'], ['oiseau', 'm', '🐦'], ['école', 'f', '🏫']];
+module.exports.NOMS = [['chat', 'm', '🐱'], ['chien', 'm', '🐶'], ['pomme', 'f', '🍎'], ['banane', 'f', '🍌'], ['ballon', 'm', '⚽'], ['maison', 'f', '🏠'], ['vélo', 'm', '🚲'], ['voiture', 'f', '🚗'], ['livre', 'm', '📕'], ['fleur', 'f', '🌸'], ['lapin', 'm', '🐰'], ['tortue', 'f', '🐢'], ['gâteau', 'm', '🎂'], ['fraise', 'f', '🍓'], ['bateau', 'm', '⛵'], ['fille', 'f', '👧'], ['garçon', 'm', '👦'], ['vache', 'f', '🐄'], ['soleil', 'm', '☀️'], ['lune', 'f', '🌙'], ['cheval', 'm', '🐴'], ['robe', 'f', '👗'], ['crayon', 'm', '✏️'], ['chaise', 'f', '💺'], ['train', 'm', '🚆'], ['poule', 'f', '🐔'], ['arbre', 'm', '🌳'], ['étoile', 'f', '⭐'], ['avion', 'm', '✈️'], ['orange', 'f', '🍊'], ['oiseau', 'm', '🐦'], ['école', 'f', '🏫']];
 
 // Prépositions (scènes)
 module.exports.PREPS = [['sur', 'على'], ['sous', 'تَحْت'], ['dans', 'دَاخِل'], ['à côté de', 'بِجَانِب'], ['devant', 'أَمَام'], ['derrière', 'خَلْف']];

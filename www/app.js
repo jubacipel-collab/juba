@@ -37,6 +37,10 @@ const WORDS = ['صِفْر', 'وَاحِد', 'اثْنَان', 'ثَلَاثَة
 const ORD = ['', 'الْأَوَّل', 'الثَّانِي', 'الثَّالِث', 'الرَّابِع', 'الْخَامِس', 'السَّادِس', 'السَّابِع', 'الثَّامِن', 'التَّاسِع', 'الْعَاشِر'];
 const PRAISE = ['أَحْسَنْتَ يَا بَطَلْ!', 'أَنْتَ ذَكِيّ! 🧠', 'أَنْتَ نَجْمْ! ⭐', 'رَائِعْ! 👏', 'مُمْتَازْ!', 'بَارَكَ اللهُ فِيكْ!', 'أَنْتَ بَطَلُ الرِّيَاضِيَّاتْ! 🏆', 'جَوَابٌ صَحِيحْ! 🌟', 'هَكَذَا يَفْعَلُ الْأَذْكِيَاءْ!'];
 const FAST = ['أَنْتَ سَرِيعٌ وَذَكِيٌّ مِثْلَ سُونِيكْ! ⚡', 'سَرِيعٌ كَالْبَرْقْ! ⚡ أَنْتَ ذَكِيّ!', 'وَاوْ! سُرْعَةُ سُونِيكْ! ⚡💨'];
+const FB_LANG = {
+  en: { tryA: ['Try again!', 'Almost! Try again.', 'Think, and try again!'], look: 'Look! The answer is:', fast: ["You're fast and smart like Sonic! ⚡", 'Super fast! ⚡ Like Sonic!'], more: ["You're a star! ⭐", "You're so smart! 🧠", 'Fantastic! 👏'] },
+  fr: { tryA: ['Essaie encore !', 'Presque ! Essaie encore.', 'Réfléchis et essaie encore !'], look: 'Regarde ! La bonne réponse est :', fast: ['Tu es rapide et malin comme Sonic ! ⚡', 'Super rapide ! ⚡ Comme Sonic !'], more: ['Tu es une star ! ⭐', 'Tu es très intelligent ! 🧠', 'Génial ! 👏'] },
+};
 const TRY = ['حَاوِلْ مَرَّةً أُخْرَى 💪', 'اقْتَرَبْت! أَعِدِ الْمُحَاوَلَة', 'لَا بَأْس، فَكِّرْ جَيِّدًا وَحَاوِلْ'];
 
 /* ---------- كتالوج الْأَشْيَاءَ ---------- */
@@ -926,7 +930,7 @@ function runEx(kind, ex, lvl, fixed) {
       else {
         attempts++; sfx.bad();
         if (attempts >= 2) { ui.locked = true; finish(false); }
-        else { show('bad', '🤔', R.pick(TRY)); api.hint && api.hint(); speak('حَاوِلْ مَرَّةً أُخْرَى'); }
+        else { const TL = FB_LANG[ex.lang]; if (TL) { const m = R.pick(TL.tryA); show('bad', '🤔', m); api.hint && api.hint(); speak(m, ex.lang); } else { show('bad', '🤔', R.pick(TRY)); api.hint && api.hint(); speak('حَاوِلْ مَرَّةً أُخْرَى'); } }
       }
     },
     flagMistake() { mistake = true; },
@@ -944,8 +948,8 @@ function runEx(kind, ex, lvl, fixed) {
     save(); session.results.push({ kind, first });
     checkBtn.style.display = 'none'; hintBtn.style.display = 'none'; nextBtn.style.display = '';
     area.querySelectorAll('.keypad').forEach(k => k.remove()); later(() => fb.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
-    if (ok) { sfx.ok(); const PL = { fr: ['Bravo !', 'Très bien !', 'Super !', 'Excellent !'], en: ['Great job!', 'Well done!', 'Super!', 'Excellent!'] }[ex.lang]; const fast = first && !PL && (Date.now() - t0) < 9000; const pr = PL ? R.pick(PL) : fast ? R.pick(FAST) : (S.name && R.chance(.3) ? `أَحْسَنْتَ يَا ${S.name}! 🌟` : R.pick(PRAISE)); show('ok', first ? '🌟' : '👍', pr, first ? '+1 ⭐' : (api.explain || '')); speak(pr.replace(/[!👏🌟⚡💨🧠⭐🏆]/g, ''), PL ? ex.lang : 'ar'); if (first) confetti(); }
-    else { api.showAnswer && api.showAnswer(); show('info', '📘', 'لَاحِظِ الْجَوَابَ الصَّحِيح:', api.explain); speak('لَاحِظِ الْجَوَابَ الصَّحِيحَ'); }
+    if (ok) { sfx.ok(); const PL = { fr: ['Bravo !', 'Très bien !', 'Super !', 'Excellent !'], en: ['Great job!', 'Well done!', 'Super!', 'Excellent!'] }[ex.lang]; const fast = first && (Date.now() - t0) < 9000; const pr = PL ? (fast && FB_LANG[ex.lang] ? R.pick(FB_LANG[ex.lang].fast) : S.name && R.chance(.3) ? R.pick(PL).replace(/[!.]?$/, ', ' + S.name + '!').replace(/ ,/, ',') : R.pick(PL.concat(FB_LANG[ex.lang]?.more || []))) : fast ? R.pick(FAST) : (S.name && R.chance(.3) ? `أَحْسَنْتَ يَا ${S.name}! 🌟` : R.pick(PRAISE)); show('ok', first ? '🌟' : '👍', pr, first ? '+1 ⭐' : (api.explain || '')); speak(pr.replace(/[!👏🌟⚡💨🧠⭐🏆]/g, ''), PL ? ex.lang : 'ar'); if (first) confetti(); }
+    else { api.showAnswer && api.showAnswer(); const TL = FB_LANG[ex.lang]; if (TL) { show('info', '📘', TL.look, api.explain); speak(TL.look + ' ' + (api.explain || ''), ex.lang); } else { show('info', '📘', 'لَاحِظِ الْجَوَابَ الصَّحِيح:', api.explain); speak('لَاحِظِ الْجَوَابَ الصَّحِيحَ'); } }
     session.i++;
   }
   checkBtn.onclick = () => { if (ui.locked || !checkFn) return; ui.report(!!checkFn()); };

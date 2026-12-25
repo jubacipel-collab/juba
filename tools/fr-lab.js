@@ -228,7 +228,7 @@ G.prepScene = (lvl, p = {}) => {
 };
 const PUNCT = [['Le chat dort', '.'], ['Comment tu t’appelles', '?'], ['Bravo', '!'], ['Où est mon cartable', '?'], ['Il fait beau aujourd’hui', '.'], ['Quel beau dessin', '!'], ['Est-ce que tu viens', '?'], ['Je mange une pomme', '.'], ['Attention', '!'], ['Qui est-ce', '?'], ['Maman prépare le dîner', '.'], ['Quelle belle fleur', '!']];
 G.punct = (lvl, p = {}) => { const [s, ans] = R.pick(PUNCT); return choiceEx({ fr: `Quel signe met-on à la fin ? « ${s} … »`, ar: 'النُّقْطَةُ . لِلْخَبَر، ؟ لِلسُّؤَال، ! لِلتَّعَجُّب', say: s, size: 34, top: a => a.append(bigSay(s + ans)), opts: ['.', '?', '!'], ans, explain: s + ' ' + ans }); };
-const CONTR = [['grand', '🐘', 'petit', '🐭'], ['chaud', '🔥', 'froid', '🧊'], ['le jour', '☀️', 'la nuit', '🌙'], ['rapide', '🐇', 'lent', '🐢'], ['content', '😊', 'triste', '😢'], ['plein', '🍯', 'vide', '🫙'], ['haut', '⬆️', 'bas', '⬇️'], ['propre', '🧼', 'sale', '💩'], ['ouvert', '🔓', 'fermé', '🔒']];
+const CONTR = [['grand', '🐘', 'petit', '🐭'], ['chaud', '🔥', 'froid', '❄️'], ['le jour', '☀️', 'la nuit', '🌙'], ['rapide', '🐇', 'lent', '🐢'], ['content', '😊', 'triste', '😢'], ['plein', '🍯', 'vide', '📭'], ['haut', '⬆️', 'bas', '⬇️'], ['propre', '🧼', 'sale', '💩'], ['ouvert', '🔓', 'fermé', '🔒']];
 G.contraires = (lvl, p = {}) => { const set = R.sample(CONTR, lvl === 1 ? 3 : 4); return Object.assign(G.matchPairs(lvl, { lang: 'fr', pairs: set.map(x => [x[1] + ' ' + x[0], x[3] + ' ' + x[2]]) }), { prompt: frP('Relie chaque mot à son contraire.', 'صِلْ كُلَّ كَلِمَةٍ بِضِدِّهَا'), say: 'Relie chaque mot à son contraire.' }); };
 
 /* ---------- 8) Je parle : dialogues ---------- */
@@ -256,7 +256,7 @@ const AL = FRD.ALPHA, alU = (from, to, ic) => { const it = AL.slice(from, to); r
   read: { letters: it }, vocab: it.map(x => ({ e: x[2], fr: x[1] })), modes: ['listen', 'wordToPic', 'first'], gen: [gF('frLetter', { items: it }), gF('frLetter', { items: it }), gF('frLetter', { items: AL })],
   exercises: it.slice(0, 4).map(x => X('firstLetter', { w: x[1], e: x[2] })) }; };
 pack('lettres', '🔤', 'Les lettres', 'الْحُرُوف', '#ff6b4a', [alU(0, 7, '🅰️'), alU(7, 14, '🦁'), alU(14, 20, '🍎'), alU(20, 26, '🦓'),
-  { id: 'voy', ic: '🔵', title: 'Les voyelles : a e i o u y é', ar: 'حُرُوفُ الْمَدّ', read: { syl: ['a', 'e', 'i', 'o', 'u', 'y', 'é', 'è'] }, vocab: [['🍍', 'ananas'], ['🐘', 'éléphant'], ['🏝️', 'île'], ['🍊', 'orange'], ['🏭', 'usine'], ['🪀', 'yoyo']].map(([e, fr]) => ({ e, fr })), modes: ['first', 'listen', 'wordToPic'], gen: [gF('syllFuse', { list: ['a', 'e', 'i', 'o', 'u', 'é', 'y'] }), gF('frLetter', { items: AL.filter(x => 'AEIOUY'.includes(x[0])) })] }]);
+  { id: 'voy', ic: '🔵', title: 'Les voyelles : a e i o u y é', ar: 'حُرُوفُ الْمَدّ', read: { syl: ['a', 'e', 'i', 'o', 'u', 'y', 'é', 'è'] }, vocab: [['🍍', 'ananas'], ['🐘', 'éléphant'], ['🏝️', 'île'], ['🍊', 'orange'], ['🏭', 'usine'], ['👀', 'yeux']].map(([e, fr]) => ({ e, fr })), modes: ['first', 'listen', 'wordToPic'], gen: [gF('syllFuse', { list: ['a', 'e', 'i', 'o', 'u', 'é', 'y'] }), gF('frLetter', { items: AL.filter(x => 'AEIOUY'.includes(x[0])) })] }]);
 
 // 2. Les syllabes
 const syU = (cs, ic, words) => ({ id: 'sy-' + cs.join(''), ic, title: 'Les syllabes avec ' + cs.join(', '), ar: 'الْمَقَاطِع: حَرْفٌ + حَرْفُ مَدّ', read: { fuse: cs, syl: sylList({ c: cs }) }, gen: [gF('syllFuse', { c: cs }), gF('syllFuse', { c: cs }), gF('syllFuse', { c: cs }), gF('syllMissing', { words })], exercises: [X('syllFuse', { c: cs }), X('syllFuse', { c: cs }), X('syllMissing', { words })] });
