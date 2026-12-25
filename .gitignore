@@ -1,0 +1,19 @@
+# build output
+android/.gradle/
+android/build/
+android/app/build/
+android-math/.gradle/
+android-math/build/
+android-math/app/build/
+www-math/
+packs-out/
+dist/
+*.apk
+*.aab
+*.zip
+# secrets — never commit
+*.keystore
+*.jks
+*.idsig
+local.properties
+.env*

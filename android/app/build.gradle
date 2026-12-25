@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'dz.riyadiyati.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId "dz.riyadiyati.app"
+        minSdk 21
+        targetSdk 34
+        versionCode 12
+        versionName "7.3"
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    // copy the web app into the APK assets
+    sourceSets { main { assets.srcDirs = ['src/main/assets', '../../www'] } }
+}
