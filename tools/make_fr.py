@@ -10,7 +10,7 @@ data = subprocess.check_output(['node', '-e', """
 const a = require('./packs-fr/content.js'), b = require('./packs-fr/imagier.js'), c = require('./packs-fr/fiches.js');
 const SND = require('./packs-fr/audio/index.json');
 process.stdout.write(JSON.stringify(Object.assign({ SND }, a, b, c)));"""], cwd=ROOT).decode('utf8')
-shutil.copytree(os.path.join(ROOT, 'packs-fr', 'audio'), os.path.join(WF, 'snd'), ignore=shutil.ignore_patterns('*.json'))
+shutil.copytree(os.path.join(ROOT, 'packs-fr', 'audio'), os.path.join(WF, 'snd'), ignore=shutil.ignore_patterns('*.json', '*.tsv'))
 open(os.path.join(WF, 'fr-data.js'), 'w', encoding='utf8').write("'use strict';\nwindow.FR_DATA = " + data + ';\n')
 open(os.path.join(WF, 'books.js'), 'w', encoding='utf8').write("'use strict';\nwindow.BOOK_PACKS = [];\n")
 idx = open(os.path.join(WF, 'index.html'), encoding='utf8').read()
