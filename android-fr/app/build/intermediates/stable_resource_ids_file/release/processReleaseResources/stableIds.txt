@@ -1,6 +1,0 @@
-dz.riyadiyati.fr:mipmap/ic_launcher = 0x7f030000
-dz.riyadiyati.fr:style/AppTheme = 0x7f040000
-dz.riyadiyati.fr:drawable/ic_fg = 0x7f020001
-dz.riyadiyati.fr:drawable/ic_bg = 0x7f020000
-dz.riyadiyati.fr:color/pri = 0x7f010001
-dz.riyadiyati.fr:color/bg = 0x7f010000

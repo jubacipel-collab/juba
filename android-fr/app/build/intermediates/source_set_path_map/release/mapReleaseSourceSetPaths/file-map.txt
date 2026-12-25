@@ -1,7 +1,0 @@
-dz.riyadiyati.app-pngs-0 /home/user/juba/android-fr/app/build/generated/res/pngs/release
-dz.riyadiyati.app-resValues-1 /home/user/juba/android-fr/app/build/generated/res/resValues/release
-dz.riyadiyati.app-packageReleaseResources-2 /home/user/juba/android-fr/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
-dz.riyadiyati.app-packageReleaseResources-3 /home/user/juba/android-fr/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
-dz.riyadiyati.app-release-4 /home/user/juba/android-fr/app/build/intermediates/merged_res/release/mergeReleaseResources
-dz.riyadiyati.app-main-5 /home/user/juba/android-fr/app/src/main/res
-dz.riyadiyati.app-release-6 /home/user/juba/android-fr/app/src/release/res
