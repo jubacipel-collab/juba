@@ -79,18 +79,20 @@ function playClip(tok, then) {
 const _speak0 = speak; let spSeq = 0;
 // Toutes les lectures françaises passent par ici. Le texte est coupé aux « : » et « , » :
 // une lettre ou une syllabe seule est jouée depuis son enregistrement, le reste est lu par la voix du téléphone.
+const clipBusy = () => sndA && !sndA.paused && !sndA.ended;
+const _ttsFr = (t, my) => { if (clipBusy()) { const a = sndA; let go = false; const run = () => { if (go) return; go = true; if (my === spSeq) _speak0(t, 'fr'); }; a.addEventListener('ended', () => later(run, 150)); later(run, 2500); } else _speak0(t, 'fr'); };
 speak = (t, lang) => {
   if (lang !== 'fr') return _speak0(t, lang);
   const my = ++spSeq;
   const parts = String(t).split(/\s*[:,]\s*/).map(x => x.trim()).filter(x => x && !/^[?!.]+$/.test(x));
   const isClip = x => { const k = x.replace(/[?!.]+$/, '').trim().toLowerCase(); return !/\s/.test(k) && !REALW.has(k) && SND[k] ? k : null; };
-  if (parts.length <= 1) { const k = parts[0] && isClip(parts[0]); if (k && playClip(k)) return; return _speak0(frText(t), lang); }
-  if (!parts.some(isClip)) return _speak0(t, lang);
+  if (parts.length <= 1) { const k = parts[0] && isClip(parts[0]); if (k && playClip(k)) return; return _ttsFr(frText(t), my); }
+  if (!parts.some(isClip)) return _ttsFr(t, my);
   let i = 0;
   const next = () => {
     if (my !== spSeq || i >= parts.length) return; const x = parts[i++]; const k = isClip(x);
     if (k && playClip(k, next)) return;
-    _speak0(frText(x), 'fr'); later(next, (350 + x.length * 80) / Math.max(.5, rateOf('fr') / .6));
+    _ttsFr(frText(x), my); later(next, (350 + x.length * 80) / Math.max(.5, rateOf('fr') / .6));
   };
   next();
 };
