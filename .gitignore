@@ -17,3 +17,4 @@ dist/
 *.idsig
 local.properties
 .env*
+www-fr/

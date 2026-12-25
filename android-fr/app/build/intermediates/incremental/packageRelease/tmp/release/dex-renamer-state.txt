@@ -1,0 +1,4 @@
+#Fri Dec 25 20:33:05 UTC 2026
+base.0=/home/user/juba/android-fr/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
+path.0=classes.dex
+renamed.0=classes.dex
