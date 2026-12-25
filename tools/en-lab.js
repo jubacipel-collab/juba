@@ -37,6 +37,8 @@ const enKey = x => { let k = enKey0(x); let m; if ((m = k.match(/^([a-z])\1$/)))
 const enPieces = t => String(t).replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200d\u20e3]/gu, '').replace(/[←=]/g, ',').replace(/،/g, ',').replace(/[—–]/g, ',').split(/\s*[,:;]\s*|(?<=[.!?])\s+/).map(x => x.trim()).flatMap(x => /^([a-z]\s+)+[a-z]$/i.test(x) ? x.split(/\s+/) : [x]).filter(x => /[a-z0-9]/i.test(x));
 function enClip(k, then) {
   const f = ESND[k]; if (!f || !S.voice) return false;
+  { const r = Math.max(.8, Math.min(1.25, rateOf('en') / .6)); let done = false; const fin = () => { if (done) return; done = true; then && then(); };
+    if (nativeClip(f, r, () => later(fin, 120))) { later(fin, 7000); return true; } }
   try { if (eA) { eA.onended = null; eA.pause(); } const a = eA = new Audio((window.EN_SNDDATA && EN_SNDDATA[f]) || 'snd/' + f); a.playbackRate = Math.max(.8, Math.min(1.25, rateOf('en') / .6));
     let done = false; const fin = () => { if (done) return; done = true; then && then(); }; a.onended = () => later(fin, 120); later(fin, 6000);
     const pr = a.play(); if (pr && pr.catch) pr.catch(() => { done = true; _enTts(k, then); }); return true; } catch (e) { return false; }

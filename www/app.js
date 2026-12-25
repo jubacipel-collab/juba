@@ -29,6 +29,15 @@ function h(tag, props, ...kids) {
 const E = (e, cls = '') => h('span', { class: 'emo ' + cls }, e);
 const svgEl = s => { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstChild; };
 const later = (fn, ms) => setTimeout(fn, ms);
+/* Bundled recordings: on the phone they are played by Android's own media player (reliable); in a browser by <audio>. */
+let __clipId = 0; const __clipCb = {};
+window.__clipDone = id => { window.__nClip = 0; const f = __clipCb[id]; delete __clipCb[id]; f && f(); };
+const nativeClip = (f, rate, fin) => {
+  const B = window.AndroidTTS; if (!B || !B.playAsset) return false;
+  const id = ++__clipId; __clipCb[id] = fin;
+  try { if (B.playAsset('snd/' + f, String(rate), String(id))) { window.__nClip = Date.now(); return true; } } catch (e) { }
+  delete __clipCb[id]; return false;
+};
 const sameSet = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /* ---------- اللُّغَةِ: الأعداد والترتيب ---------- */

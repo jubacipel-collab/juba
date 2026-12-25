@@ -67,6 +67,8 @@ const frText = t => { const x = String(t).trim(); if (/\s/.test(x) || REALW.has(
 const SND = FRD.SND || {}; let sndA = null;
 function playClip(tok, then) {
   const f = SND[tok]; if (!f || !S.voice) return false;
+  { const r = Math.max(.8, Math.min(1.25, rateOf('fr') / .6)); let done = false; const fin = () => { if (done) return; done = true; then && then(); };
+    if (nativeClip(f, r, () => later(fin, 250))) { later(fin, 3000); return true; } }
   try {
     if (sndA) { sndA.onended = null; sndA.pause(); }
     const a = sndA = new Audio('snd/' + f); a.playbackRate = Math.max(.8, Math.min(1.25, rateOf('fr') / .6));
@@ -79,8 +81,8 @@ function playClip(tok, then) {
 const _speak0 = speak; let spSeq = 0;
 // Toutes les lectures françaises passent par ici. Le texte est coupé aux « : » et « , » :
 // une lettre ou une syllabe seule est jouée depuis son enregistrement, le reste est lu par la voix du téléphone.
-const clipBusy = () => sndA && !sndA.paused && !sndA.ended;
-const _ttsFr = (t, my) => { if (clipBusy()) { const a = sndA; let go = false; const run = () => { if (go) return; go = true; if (my === spSeq) _speak0(t, 'fr'); }; a.addEventListener('ended', () => later(run, 150)); later(run, 2500); } else _speak0(t, 'fr'); };
+const clipBusy = () => (window.__nClip && Date.now() - window.__nClip < 3000) || (sndA && !sndA.paused && !sndA.ended);
+const _ttsFr = (t, my) => { const t0 = Date.now(); const go = () => { if (my !== spSeq) return; if (clipBusy() && Date.now() - t0 < 3000) return later(go, 120); _speak0(t, 'fr'); }; go(); };
 speak = (t, lang) => {
   if (lang !== 'fr') return _speak0(t, lang);
   const my = ++spSeq;

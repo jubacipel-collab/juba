@@ -14,6 +14,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.util.Locale;
+import android.media.MediaPlayer;
+import android.media.AudioAttributes;
+import android.media.PlaybackParams;
+import android.content.res.AssetFileDescriptor;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -183,7 +187,36 @@ public class MainActivity extends Activity {
         if (res == TextToSpeech.ERROR && !"ar".equals(lang)) { try { e.setLanguage(l); e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u"); } catch (Throwable x) { } }
     }
 
+    private MediaPlayer clipPlayer;
+    private int clipSeq = 0;
+    private void stopClip() { try { if (clipPlayer != null) { clipPlayer.release(); clipPlayer = null; } } catch (Throwable t) { clipPlayer = null; } }
+    /* Plays a recording bundled in the app (assets/snd/...) with the phone's media player. */
+    private boolean playAsset0(String path, float rate, final int id) {
+        stopClip();
+        try {
+            if (tts != null) tts.stop();
+            for (TextToSpeech e : extra) try { e.stop(); } catch (Throwable t) { }
+            AssetFileDescriptor fd = getAssets().openFd(path);
+            MediaPlayer mp = new MediaPlayer();
+            if (android.os.Build.VERSION.SDK_INT >= 21) mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); fd.close();
+            mp.prepare();
+            if (android.os.Build.VERSION.SDK_INT >= 23 && Math.abs(rate - 1f) > 0.02f) { try { PlaybackParams pp = new PlaybackParams(); pp.setSpeed(rate); pp.setPitch(1f); mp.setPlaybackParams(pp); } catch (Throwable t) { } }
+            mp.setOnCompletionListener(m -> { if (m == clipPlayer) { stopClip(); final String js = "window.__clipDone&&window.__clipDone(" + id + ")"; web.post(() -> web.evaluateJavascript(js, null)); } });
+            clipPlayer = mp; mp.start(); return true;
+        } catch (Throwable t) { stopClip(); return false; }
+    }
+
     class Bridge {
+        @JavascriptInterface public boolean playAsset(String path, String rate, String id) {
+            float r = 1f; int i = 0; try { r = Float.parseFloat(rate); i = Integer.parseInt(id); } catch (Throwable t) { }
+            final float fr = Math.max(0.5f, Math.min(1.5f, r)); final int fi = i; final boolean[] ok = { false };
+            final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { ok[0] = playAsset0(path, fr, fi); l.countDown(); });
+            try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable t) { }
+            return ok[0];
+        }
+        @JavascriptInterface public void stopAsset() { runOnUiThread(() -> stopClip()); }
         @JavascriptInterface public void speak(String t) { say(t, "ar", 0.85f); }
         @JavascriptInterface public boolean available() { return ttsReady; }
         @JavascriptInterface public void speakLang(String t, String lang) { say(t, lang, "ar".equals(lang) ? 0.85f : 0.7f); }
@@ -252,6 +285,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopClip();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         for (TextToSpeech e : extra) { try { e.shutdown(); } catch (Exception ex) { } }
         super.onDestroy();
