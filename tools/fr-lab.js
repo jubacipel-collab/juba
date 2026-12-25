@@ -65,13 +65,34 @@ window.frSpokenPublic = t => frSpoken(t);
 const frText = t => { const x = String(t).trim(); if (/\s/.test(x) || REALW.has(x.toLowerCase())) return t; return frSpoken(x); };
 // Lettres et syllabes isolées : sons enregistrés (voix française de synthèse fixe, toujours la même prononciation).
 const SND = FRD.SND || {}; let sndA = null;
-function playClip(tok) {
+function playClip(tok, then) {
   const f = SND[tok]; if (!f || !S.voice) return false;
-  try { if (sndA) sndA.pause(); sndA = new Audio('snd/' + f); sndA.playbackRate = Math.max(.8, Math.min(1.25, rateOf('fr') / .6)); const pr = sndA.play(); if (pr && pr.catch) pr.catch(() => _speak0(frText(tok), 'fr')); return true; } catch (e) { return false; }
+  try {
+    if (sndA) { sndA.onended = null; sndA.pause(); }
+    const a = sndA = new Audio('snd/' + f); a.playbackRate = Math.max(.8, Math.min(1.25, rateOf('fr') / .6));
+    let done = false; const fin = () => { if (done) return; done = true; then && then(); };
+    a.onended = () => later(fin, 250); later(fin, 2600);
+    const pr = a.play(); if (pr && pr.catch) pr.catch(() => { _speak0(frText(tok), 'fr'); });
+    return true;
+  } catch (e) { return false; }
 }
-const _speak0 = speak; speak = (t, lang) => {   // toutes les lectures françaises passent par ici
-  if (lang === 'fr') { const x = String(t).trim().toLowerCase(); if (!/\s/.test(x) && !REALW.has(x) && playClip(x)) return; return _speak0(frText(t), lang); }
-  return _speak0(t, lang);
+const _speak0 = speak; let spSeq = 0;
+// Toutes les lectures françaises passent par ici. Le texte est coupé aux « : » et « , » :
+// une lettre ou une syllabe seule est jouée depuis son enregistrement, le reste est lu par la voix du téléphone.
+speak = (t, lang) => {
+  if (lang !== 'fr') return _speak0(t, lang);
+  const my = ++spSeq;
+  const parts = String(t).split(/\s*[:,]\s*/).map(x => x.trim()).filter(x => x && !/^[?!.]+$/.test(x));
+  const isClip = x => { const k = x.replace(/[?!.]+$/, '').trim().toLowerCase(); return !/\s/.test(k) && !REALW.has(k) && SND[k] ? k : null; };
+  if (parts.length <= 1) { const k = parts[0] && isClip(parts[0]); if (k && playClip(k)) return; return _speak0(frText(t), lang); }
+  if (!parts.some(isClip)) return _speak0(t, lang);
+  let i = 0;
+  const next = () => {
+    if (my !== spSeq || i >= parts.length) return; const x = parts[i++]; const k = isClip(x);
+    if (k && playClip(k, next)) return;
+    _speak0(frText(x), 'fr'); later(next, (350 + x.length * 80) / Math.max(.5, rateOf('fr') / .6));
+  };
+  next();
 };
 const frSay = t => speak(t, 'fr');
 const wordsOf = s => String(s).split(/\s+/).filter(Boolean).reduce((a, w) => { if (/^[.,!?;:»]+$/.test(w) && a.length) a[a.length - 1] += '\u00a0' + w; else a.push(w); return a; }, []);
@@ -112,10 +133,10 @@ G.frLetter = (lvl, p = {}) => {
   }
   if (lvl === 3) {
     const others = R.sample(items.filter(x => x !== it), 2).map(x => x[2]);
-    return choiceEx({ fr: `Quelle image commence par la lettre « ${L} » ?`, ar: `أَيُّ صُورَةٍ تَبْدَأُ بِالْحَرْف ${L}؟`, say: `Quelle image commence par la lettre ${LNAME[L.toLowerCase()]} ?`, top: a => a.append(h('div', { class: 'bignum' }, L + ' ' + L.toLowerCase())), opts: [it[2], ...others], ans: it[2], explain: `${L} comme ${it[1]} ${it[2]}` });
+    return choiceEx({ fr: `Quelle image commence par la lettre « ${L} » ?`, ar: `أَيُّ صُورَةٍ تَبْدَأُ بِالْحَرْف ${L}؟`, say: `Quelle image commence par la lettre : ${L.toLowerCase()} ?`, top: a => a.append(h('div', { class: 'bignum' }, L + ' ' + L.toLowerCase())), opts: [it[2], ...others], ans: it[2], explain: `${L} comme ${it[1]} ${it[2]}` });
   }
   const opts = [L, ...R.sample(items.filter(x => x !== it), 2).map(x => x[0])];
-  return choiceEx({ fr: 'Écoute et trouve la lettre.', ar: 'اسْتَمِعْ وَابْحَثْ عَنِ الْحَرْف', say: `Écoute et trouve la lettre : ${LNAME[L.toLowerCase()]}, comme ${it[1]}`, top: a => a.append(bigSay(`${LNAME[L.toLowerCase()]}, comme ${it[1]}`)), opts: opts.map(x => x + ' ' + x.toLowerCase()), ans: L + ' ' + L.toLowerCase(), size: 30, explain: `${L} ${L.toLowerCase()} comme ${it[1]} ${it[2]}` });
+  return choiceEx({ fr: 'Écoute et trouve la lettre.', ar: 'اسْتَمِعْ وَابْحَثْ عَنِ الْحَرْف', say: `Écoute et trouve la lettre : ${L.toLowerCase()}, comme ${it[1]}`, top: a => a.append(bigSay(`${L.toLowerCase()}, comme ${it[1]}`)), opts: opts.map(x => x + ' ' + x.toLowerCase()), ans: L + ' ' + L.toLowerCase(), size: 30, explain: `${L} ${L.toLowerCase()} comme ${it[1]} ${it[2]}` });
 };
 
 /* ---------- 2) Les syllabes : fusion consonne + voyelle ---------- */
@@ -367,7 +388,7 @@ function FrRead(pk, u) {
   const nodes = [];
   if (r.big) nodes.push(h('div', { class: 'bignum', style: 'color:#ef4b5f;font-size:64px', dir: 'ltr', onclick: () => frSay(r.hl || (r.big.length < 4 ? r.big.split(' ').pop() : '')) }, r.big));
   if (r.motJour) nodes.push(sec('⭐ Le mot du jour', 'كَلِمَةُ الْيَوْم'), grid([r.motJour], ([w, e]) => h('button', { onclick: () => frSay(w) }, h('span', { class: 'emo' }, e), w)));
-  if (r.letters) nodes.push(sec('🔤 Touche une lettre', 'اضْغَطْ عَلَى الْحَرْف'), grid(r.letters, ([L, w, e]) => h('button', { onclick: () => frSay(`${LNAME[L.toLowerCase()]}, comme ${w}`) }, h('span', { class: 'emo' }, e), L + L.toLowerCase(), h('small', null, w))));
+  if (r.letters) nodes.push(sec('🔤 Touche une lettre', 'اضْغَطْ عَلَى الْحَرْف'), grid(r.letters, ([L, w, e]) => h('button', { onclick: () => frSay(`${L.toLowerCase()}, comme ${w}`) }, h('span', { class: 'emo' }, e), L + L.toLowerCase(), h('small', null, w))));
   if (r.fuse) nodes.push(sec('🧪 Je fabrique des syllabes', 'أُرَكِّبُ الْمَقَاطِع'), ...r.fuse.map(c => h('div', { class: 'fr-tiles' }, VOY.map(v => h('button', { class: 'fr-tile', onclick: e => { const b = e.currentTarget; b.innerHTML = ''; b.append(h('span', { class: 'hl' }, c), h('span', { style: 'color:#3d8bfd' }, v)); frSay(c + v); } }, h('span', { class: 'hl' }, c), ' + ', h('span', { style: 'color:#3d8bfd' }, v))))));
   if (r.syl) nodes.push(sec('🧩 Les syllabes', 'الْمَقَاطِع'), grid(r.syl, s => h('button', { onclick: () => frSay(s) }, s)));
   if (r.cx) nodes.push(sec('🌟 Les syllabes complexes', 'مَقَاطِعُ مُرَكَّبَة'), grid(r.cx, s => h('button', { onclick: () => frSay(s) }, s)));

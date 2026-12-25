@@ -12,7 +12,7 @@ for i, t in enumerate(sorted({x[0] for x in tokens})):
     got = subprocess.run(['espeak-ng', '-v', 'mb-fr4', '-q', '-x', f'[[{ph}]]'], capture_output=True, text=True).stdout.strip()
     report.append(f'{t}\t[{ph}]\t{got}')
     subprocess.run(['espeak-ng', '-v', 'mb-fr4', '-s', '105', '-g', '4', '-w', wav, f'[[{ph}]]'], stderr=subprocess.DEVNULL, check=True)
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,apad=pad_dur=0.15,loudnorm=I=-16', '-ar', '22050', '-ac', '1', '-b:a', '40k', os.path.join(OUT, f)], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-af', 'adelay=120,apad=pad_dur=0.2,volume=6dB,alimiter=limit=0.95', '-ar', '22050', '-ac', '1', '-b:a', '64k', os.path.join(OUT, f)], check=True)
 json.dump(idx, open(os.path.join(OUT, 'index.json'), 'w'), ensure_ascii=False)
 open(os.path.join(OUT, 'prononciation.tsv'), 'w').write('\n'.join(report) + '\n')
 print(len(idx), 'clips')
