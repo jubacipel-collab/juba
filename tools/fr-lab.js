@@ -36,6 +36,31 @@ document.head.append(h('style', null, `
 
 /* ---------- outils ---------- */
 const frP = (fr, ar) => h('div', { class: 'frp' }, fr, ar ? h('div', { class: 'ar' }, ar) : null);
+/* Prononciation : le moteur vocal lit mal les lettres et syllabes isolées ; on lui écrit ce qu'il doit dire. */
+const LNAME = { a: 'a', b: 'bé', c: 'cé', d: 'dé', e: 'eu', f: 'èf', g: 'jé', h: 'ache', i: 'i', j: 'ji', k: 'ka', l: 'èl', m: 'èm', n: 'ène', o: 'o', p: 'pé', q: 'ku', r: 'èr', s: 'èss', t: 'té', u: 'u', v: 'vé', w: 'double vé', x: 'ix', y: 'i grec', z: 'zèd', 'é': 'é', 'è': 'è', 'ê': 'è' };
+const CONS = 'bcdfghjklmnpqrstvwxz';
+function frSpoken(tok) {
+  const w = tok.toLowerCase(); if (!/^[a-zéèêç]{1,4}$/.test(w)) return tok;
+  if (w.length === 1) return LNAME[w] || tok;                                 // une lettre seule : son nom
+  if (w.length === 2 && CONS.includes(w[0]) && w[0] === w[1]) return LNAME[w[0]];
+  let m;
+  if ((m = w.match(/^([bcdfghjklmnpqrstvwxz]{1,2})([aeiouyéè])$/))) {           // consonne(s) + voyelle
+    let [, c, v] = m;
+    if (v === 'e') v = 'eu'; if (v === 'y') v = 'i';
+    if (c === 'g' && /^(eu|i|é|è)$/.test(v)) c = 'j'; if (c === 'c' && !/^(eu|i|é|è)$/.test(v)) c = 'k'; if (c === 'c') c = 's';
+    if (c === 'q') c = 'k';
+    return c + v;
+  }
+  if ((m = w.match(/^([aeiouyé])([bcdfgklmnpqrstvxz])$/))) {                  // syllabe inversée : am, or, il…
+    const [, v, c] = m; return (v === 'y' ? 'i' : v) + (c === 's' ? 'sse' : c === 'r' || c === 'l' ? c + 'e' : c + 'e');
+  }
+  if (w === 'ill') return 'ille'; if (w === 'gn') return 'gne'; if (w === 'ch') return 'che'; if (w === 'eau') return 'o'; if (w === 'ai') return 'è'; if (w === 'au') return 'o'; if (w === 'eu') return 'eu';
+  if (w === 'ou' || w === 'on' || w === 'an' || w === 'in' || w === 'oi' || w === 'un') return w;
+  return tok;
+}
+const REALW = new Set(['et', 'es', 'as', 'est', 'en', 'un', 'on', 'ou', 'où', 'au', 'eu', 'ai']);
+const frText = t => { const x = String(t).trim(); if (/\s/.test(x) || REALW.has(x.toLowerCase())) return t; return frSpoken(x); };
+const _speak0 = speak; speak = (t, lang) => _speak0(lang === 'fr' ? frText(t) : t, lang); // toutes les lectures françaises passent par ici
 const frSay = t => speak(t, 'fr');
 const wordsOf = s => String(s).split(/\s+/).filter(Boolean).reduce((a, w) => { if (/^[.,!?;:»]+$/.test(w) && a.length) a[a.length - 1] += '\u00a0' + w; else a.push(w); return a; }, []);
 const clean = w => w.replace(/[.,!?;:«»"\u00a0]/g, '');
@@ -75,10 +100,10 @@ G.frLetter = (lvl, p = {}) => {
   }
   if (lvl === 3) {
     const others = R.sample(items.filter(x => x !== it), 2).map(x => x[2]);
-    return choiceEx({ fr: `Quelle image commence par la lettre « ${L} » ?`, ar: `أَيُّ صُورَةٍ تَبْدَأُ بِالْحَرْف ${L}؟`, say: `Quelle image commence par la lettre ${L.toLowerCase()} ?`, top: a => a.append(h('div', { class: 'bignum' }, L + ' ' + L.toLowerCase())), opts: [it[2], ...others], ans: it[2], explain: `${L} comme ${it[1]} ${it[2]}` });
+    return choiceEx({ fr: `Quelle image commence par la lettre « ${L} » ?`, ar: `أَيُّ صُورَةٍ تَبْدَأُ بِالْحَرْف ${L}؟`, say: `Quelle image commence par la lettre ${LNAME[L.toLowerCase()]} ?`, top: a => a.append(h('div', { class: 'bignum' }, L + ' ' + L.toLowerCase())), opts: [it[2], ...others], ans: it[2], explain: `${L} comme ${it[1]} ${it[2]}` });
   }
   const opts = [L, ...R.sample(items.filter(x => x !== it), 2).map(x => x[0])];
-  return choiceEx({ fr: 'Écoute et trouve la lettre.', ar: 'اسْتَمِعْ وَابْحَثْ عَنِ الْحَرْف', say: `Écoute et trouve la lettre : ${L.toLowerCase()}`, top: a => a.append(bigSay(L.toLowerCase())), opts: opts.map(x => x + ' ' + x.toLowerCase()), ans: L + ' ' + L.toLowerCase(), size: 30, explain: `${L} ${L.toLowerCase()} comme ${it[1]} ${it[2]}` });
+  return choiceEx({ fr: 'Écoute et trouve la lettre.', ar: 'اسْتَمِعْ وَابْحَثْ عَنِ الْحَرْف', say: `Écoute et trouve la lettre : ${LNAME[L.toLowerCase()]}, comme ${it[1]}`, top: a => a.append(bigSay(`${LNAME[L.toLowerCase()]}, comme ${it[1]}`)), opts: opts.map(x => x + ' ' + x.toLowerCase()), ans: L + ' ' + L.toLowerCase(), size: 30, explain: `${L} ${L.toLowerCase()} comme ${it[1]} ${it[2]}` });
 };
 
 /* ---------- 2) Les syllabes : fusion consonne + voyelle ---------- */
@@ -90,14 +115,14 @@ G.syllFuse = (lvl, p = {}) => {
   const mode = cv && lvl >= 2 && R.chance(.5) ? 'build' : 'pick';
   if (mode === 'pick') {
     const opts = [s, ...R.sample(list.filter(x => x !== s), lvl === 1 ? 2 : 3)];
-    return choiceEx({ fr: 'Écoute la syllabe et trouve-la.', ar: 'اسْتَمِعْ إِلَى الْمَقْطَعِ وَابْحَثْ عَنْه', say: 'Écoute la syllabe : ' + s, size: 30,
+    return choiceEx({ fr: 'Écoute la syllabe et trouve-la.', ar: 'اسْتَمِعْ إِلَى الْمَقْطَعِ وَابْحَثْ عَنْه', say: 'Écoute la syllabe : ' + frSpoken(s) + '.', size: 30,
       top: a => { a.append(bigSay(s)); if (cv && lvl === 1) a.append(h('div', { class: 'fuse' }, h('span', { class: 'c' }, cv[0]), h('span', { class: 'eq' }, '+'), h('span', { class: 'v' }, cv[1]), h('span', { class: 'eq' }, '='), h('span', { class: 'res' }, '?'))); },
       opts, ans: s, explain: cv ? `${cv[0]} + ${cv[1]} = ${s}` : s });
   }
   const cons = [...new Set([cv[0], ...R.sample(p.c.filter(c => c !== cv[0]), Math.min(2, p.c.length - 1)), ...R.sample(['m', 'p', 'l', 'r', 't', 's', 'n', 'b'].filter(c => c !== cv[0]), 1)])].slice(0, 3);
   const vows = [...new Set([cv[1], ...R.sample(VOY.filter(v => v !== cv[1]), 2)])];
   return {
-    lang: 'fr', sayLang: 'fr', prompt: frP('Écoute et fabrique la syllabe : une consonne + une voyelle.', 'اسْتَمِعْ وَرَكِّبِ الْمَقْطَع: حَرْفٌ سَاكِن + حَرْفُ مَدّ'), say: 'Écoute et fabrique la syllabe : ' + s,
+    lang: 'fr', sayLang: 'fr', prompt: frP('Écoute et fabrique la syllabe : une consonne + une voyelle.', 'اسْتَمِعْ وَرَكِّبِ الْمَقْطَع: حَرْفٌ سَاكِن + حَرْفُ مَدّ'), say: 'Écoute et fabrique la syllabe : ' + frSpoken(s) + '.',
     build(area, ui) {
       let c = null, v = null; const res = h('span', { class: 'res' }, '?');
       const out = h('div', { class: 'fuse' }, h('span', { class: 'c' }, '_'), h('span', { class: 'eq' }, '+'), h('span', { class: 'v' }, '_'), h('span', { class: 'eq' }, '='), res);
@@ -127,7 +152,7 @@ G.soundHunt = (lvl, p = {}) => {
   const it = R.pick(yes); const seen = new Set([it[0], it[1]]); const uniq = R.shuffle(others).filter(x => !seen.has(x[0]) && !seen.has(x[1]) && seen.add(x[0]) && seen.add(x[1]));
   const no = uniq.slice(0, lvl === 1 ? 2 : 3);
   const pics = lvl < 3;
-  return choiceEx({ fr: `Où entends-tu le son « ${S0} » ?`, ar: `أَيْنَ تَسْمَعُ الصَّوْتَ « ${S0} »؟`, say: `Où entends-tu le son ${S0} ? ` + (pics ? [it, ...no].map(x => x[0]).join(', ') : ''),
+  return choiceEx({ fr: `Où entends-tu le son « ${S0} » ?`, ar: `أَيْنَ تَسْمَعُ الصَّوْتَ « ${S0} »؟`, say: `Où entends-tu le son ${frSpoken(S0)} ? ` + (pics ? [it, ...no].map(x => x[0]).join(', ') : ''),
     top: a => { a.append(h('div', { class: 'bignum', style: 'color:#ef4b5f' }, S0)); if (pics) a.append(h('div', { class: 'note', style: 'text-align:center' }, '👆 ', 'Touche 🔊 pour écouter chaque mot – اضْغَطْ لِتَسْمَعَ الْكَلِمَات'), h('div', { class: 'row', dir: 'ltr' }, R.shuffle([it, ...no]).map(x => h('button', { class: 'chip', onclick: () => frSay(x[0]) }, h('span', { class: 'emo' }, x[1]), ' 🔊')))); },
     opts: [it, ...no].map(x => pics ? x[1] : x[0]), ans: pics ? it[1] : it[0], explain: `${it[0]} ${it[1]} : ${it[0].replace(S0, '[' + S0 + ']')}` });
 };
@@ -330,7 +355,7 @@ function FrRead(pk, u) {
   const nodes = [];
   if (r.big) nodes.push(h('div', { class: 'bignum', style: 'color:#ef4b5f;font-size:64px', dir: 'ltr', onclick: () => frSay(r.hl || (r.big.length < 4 ? r.big.split(' ').pop() : '')) }, r.big));
   if (r.motJour) nodes.push(sec('⭐ Le mot du jour', 'كَلِمَةُ الْيَوْم'), grid([r.motJour], ([w, e]) => h('button', { onclick: () => frSay(w) }, h('span', { class: 'emo' }, e), w)));
-  if (r.letters) nodes.push(sec('🔤 Touche une lettre', 'اضْغَطْ عَلَى الْحَرْف'), grid(r.letters, ([L, w, e]) => h('button', { onclick: () => { frSay(L.toLowerCase()); later(() => frSay(`${L.toLowerCase()}, comme ${w}`), 900); } }, h('span', { class: 'emo' }, e), L + L.toLowerCase(), h('small', null, w))));
+  if (r.letters) nodes.push(sec('🔤 Touche une lettre', 'اضْغَطْ عَلَى الْحَرْف'), grid(r.letters, ([L, w, e]) => h('button', { onclick: () => frSay(`${LNAME[L.toLowerCase()]}, comme ${w}`) }, h('span', { class: 'emo' }, e), L + L.toLowerCase(), h('small', null, w))));
   if (r.fuse) nodes.push(sec('🧪 Je fabrique des syllabes', 'أُرَكِّبُ الْمَقَاطِع'), ...r.fuse.map(c => h('div', { class: 'fr-tiles' }, VOY.map(v => h('button', { class: 'fr-tile', onclick: e => { const b = e.currentTarget; b.innerHTML = ''; b.append(h('span', { class: 'hl' }, c), h('span', { style: 'color:#3d8bfd' }, v)); frSay(c + v); } }, h('span', { class: 'hl' }, c), ' + ', h('span', { style: 'color:#3d8bfd' }, v))))));
   if (r.syl) nodes.push(sec('🧩 Les syllabes', 'الْمَقَاطِع'), grid(r.syl, s => h('button', { onclick: () => frSay(s) }, s)));
   if (r.cx) nodes.push(sec('🌟 Les syllabes complexes', 'مَقَاطِعُ مُرَكَّبَة'), grid(r.cx, s => h('button', { onclick: () => frSay(s) }, s)));

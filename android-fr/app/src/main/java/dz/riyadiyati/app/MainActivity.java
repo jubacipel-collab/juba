@@ -100,12 +100,13 @@ public class MainActivity extends Activity {
                 final TextToSpeech[] box = new TextToSpeech[1];
                 try {
                     box[0] = new TextToSpeech(this, st -> { try { if (st == TextToSpeech.SUCCESS && box[0] != null) { ttsInit = true; onEngineReady(box[0], false); } } catch (Throwable t) { } }, n);
-                    extra.add(box[0]);
+                    extra.add(box[0]); if ("com.google.android.tts".equals(n)) googleTts = box[0];
                 } catch (Throwable t) { }
             }
         } catch (Throwable ex) { }
     }
 
+    private TextToSpeech googleTts = null;
     private TextToSpeech engineFor(String lang) {
         try { return engineFor0(lang); } catch (Throwable t) { return tts; }
     }
@@ -118,6 +119,8 @@ public class MainActivity extends Activity {
             }
             return arTts;   // لا نقرأ النص العربي أبدًا بصوت فرنسي أو إنجليزي
         }
+        // للفرنسية والإنجليزية: محرك Google أوّلًا (نطق أكاديمي fr-FR / en-GB) إن كانت اللغة مثبّتة فيه
+        if (googleTts != null && ok(googleTts.isLanguageAvailable(localeFor(lang)))) return googleTts;
         if (tts != null && ok(tts.isLanguageAvailable(localeFor(lang)))) return tts;
         for (TextToSpeech e : extra) if (ok(e.isLanguageAvailable(localeFor(lang)))) return e;
         return tts;
@@ -170,8 +173,14 @@ public class MainActivity extends Activity {
         }
         if (!ok(r) && !"ar".equals(lang)) r = e.setLanguage("fr".equals(lang) ? Locale.FRENCH : Locale.US);
         if (!ok(r)) { android.speech.tts.Voice v = bestVoice(e, lang); if (v != null) { try { e.setVoice(v); } catch (Exception ex) { } } }
+        else if (!"ar".equals(lang)) {   // أوضح صوت فرنسي من فرنسا / إنجليزي من بريطانيا، دون إنترنت
+            android.speech.tts.Voice v = bestVoice(e, lang);
+            String want = "fr".equals(lang) ? "FR" : "GB";
+            if (v != null && want.equals(v.getLocale().getCountry())) { try { e.setVoice(v); } catch (Throwable ex) { try { e.setLanguage(l); } catch (Throwable y) { } } }
+        }
         try { e.setSpeechRate(rate > 0.2f && rate < 2f ? rate : 0.85f); e.setPitch(1.0f); } catch (Throwable x) { }
-        e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u");
+        int res = TextToSpeech.ERROR; try { res = e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u"); } catch (Throwable x) { }
+        if (res == TextToSpeech.ERROR && !"ar".equals(lang)) { try { e.setLanguage(l); e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u"); } catch (Throwable x) { } }
     }
 
     class Bridge {
