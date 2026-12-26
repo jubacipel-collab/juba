@@ -32,9 +32,9 @@ document.head.append(h('style', null, `
 const enP = (en, ar) => h('div', { class: 'enp' }, en, ar ? h('div', { class: 'ar' }, ar) : null);
 // British English: every phrase of the app is recorded (en-GB voice); unknown pieces (a child's name…) use the phone's voice.
 const ESND = window.EN_SND || {}; let eA = null, eSeq = 0;
-const enKey0 = x => String(x).replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200d\u20e3]/gu, '').replace(/[«»"]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim().toLowerCase();
+const enKey0 = x => String(x).replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\u3030\uFE0F\u200d\u20e3]/gu, '').replace(/[«»"]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '').trim().toLowerCase();
 const enKey = x => { let k = enKey0(x); let m; if ((m = k.match(/^([a-z])\1$/))) k = m[1]; else if ((m = k.match(/^\d+ ([a-z]+)$/))) k = m[1]; return k; };
-const enPieces = t => String(t).replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200d\u20e3]/gu, '').replace(/[←=]/g, ',').replace(/،/g, ',').replace(/[—–]/g, ',').split(/\s*[,:;]\s*|(?<=[.!?])\s+/).map(x => x.trim()).flatMap(x => /^([a-z]\s+)+[a-z]$/i.test(x) ? x.split(/\s+/) : [x]).filter(x => /[a-z0-9]/i.test(x));
+const enPieces = t => String(t).replace(/[←=]/g, ',').replace(/[0-9#*]\uFE0F?\u20e3/g, '').replace(/[\u{1F300}-\u{1FAFF}\u2190-\u21FF\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\u3030\uFE0F\u200d\u20e3]/gu, '').replace(/[←=]/g, ',').replace(/،/g, ',').replace(/[—–]/g, ',').split(/\s*[,:;]\s*|(?<=[.!?])\s+/).map(x => x.trim()).flatMap(x => /^([a-z]\s+)+[a-z]$/i.test(x) ? x.split(/\s+/) : [x]).filter(x => /[a-z0-9]/i.test(x));
 function enClip(k, then) {
   const f = ESND[k]; if (!f || !S.voice) return false;
   { const r = Math.max(.8, Math.min(1.25, rateOf('en') / .6)); let done = false; const fin = () => { if (done) return; done = true; then && then(); };
