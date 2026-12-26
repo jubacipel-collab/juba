@@ -14,6 +14,10 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.util.Locale;
+import android.media.MediaPlayer;
+import android.media.AudioAttributes;
+import android.media.PlaybackParams;
+import android.content.res.AssetFileDescriptor;
 
 public class MainActivity extends Activity {
     private WebView web;
@@ -100,12 +104,13 @@ public class MainActivity extends Activity {
                 final TextToSpeech[] box = new TextToSpeech[1];
                 try {
                     box[0] = new TextToSpeech(this, st -> { try { if (st == TextToSpeech.SUCCESS && box[0] != null) { ttsInit = true; onEngineReady(box[0], false); } } catch (Throwable t) { } }, n);
-                    extra.add(box[0]);
+                    extra.add(box[0]); if ("com.google.android.tts".equals(n)) googleTts = box[0];
                 } catch (Throwable t) { }
             }
         } catch (Throwable ex) { }
     }
 
+    private TextToSpeech googleTts = null;
     private TextToSpeech engineFor(String lang) {
         try { return engineFor0(lang); } catch (Throwable t) { return tts; }
     }
@@ -118,6 +123,8 @@ public class MainActivity extends Activity {
             }
             return arTts;   // لا نقرأ النص العربي أبدًا بصوت فرنسي أو إنجليزي
         }
+        // للفرنسية والإنجليزية: محرك Google أوّلًا (نطق أكاديمي fr-FR / en-GB) إن كانت اللغة مثبّتة فيه
+        if (googleTts != null && ok(googleTts.isLanguageAvailable(localeFor(lang)))) return googleTts;
         if (tts != null && ok(tts.isLanguageAvailable(localeFor(lang)))) return tts;
         for (TextToSpeech e : extra) if (ok(e.isLanguageAvailable(localeFor(lang)))) return e;
         return tts;
@@ -170,11 +177,46 @@ public class MainActivity extends Activity {
         }
         if (!ok(r) && !"ar".equals(lang)) r = e.setLanguage("fr".equals(lang) ? Locale.FRENCH : Locale.US);
         if (!ok(r)) { android.speech.tts.Voice v = bestVoice(e, lang); if (v != null) { try { e.setVoice(v); } catch (Exception ex) { } } }
+        else if (!"ar".equals(lang)) {   // أوضح صوت فرنسي من فرنسا / إنجليزي من بريطانيا، دون إنترنت
+            android.speech.tts.Voice v = bestVoice(e, lang);
+            String want = "fr".equals(lang) ? "FR" : "GB";
+            if (v != null && want.equals(v.getLocale().getCountry())) { try { e.setVoice(v); } catch (Throwable ex) { try { e.setLanguage(l); } catch (Throwable y) { } } }
+        }
         try { e.setSpeechRate(rate > 0.2f && rate < 2f ? rate : 0.85f); e.setPitch(1.0f); } catch (Throwable x) { }
-        e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u");
+        int res = TextToSpeech.ERROR; try { res = e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u"); } catch (Throwable x) { }
+        if (res == TextToSpeech.ERROR && !"ar".equals(lang)) { try { e.setLanguage(l); e.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u"); } catch (Throwable x) { } }
+    }
+
+    private MediaPlayer clipPlayer;
+    private int clipSeq = 0;
+    private void stopClip() { try { if (clipPlayer != null) { clipPlayer.release(); clipPlayer = null; } } catch (Throwable t) { clipPlayer = null; } }
+    /* Plays a recording bundled in the app (assets/snd/...) with the phone's media player. */
+    private boolean playAsset0(String path, float rate, final int id) {
+        stopClip();
+        try {
+            if (tts != null) tts.stop();
+            for (TextToSpeech e : extra) try { e.stop(); } catch (Throwable t) { }
+            AssetFileDescriptor fd = getAssets().openFd(path);
+            MediaPlayer mp = new MediaPlayer();
+            if (android.os.Build.VERSION.SDK_INT >= 21) mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); fd.close();
+            mp.prepare();
+            if (android.os.Build.VERSION.SDK_INT >= 23 && Math.abs(rate - 1f) > 0.02f) { try { PlaybackParams pp = new PlaybackParams(); pp.setSpeed(rate); pp.setPitch(1f); mp.setPlaybackParams(pp); } catch (Throwable t) { } }
+            mp.setOnCompletionListener(m -> { if (m == clipPlayer) { stopClip(); final String js = "window.__clipDone&&window.__clipDone(" + id + ")"; web.post(() -> web.evaluateJavascript(js, null)); } });
+            clipPlayer = mp; mp.start(); return true;
+        } catch (Throwable t) { stopClip(); return false; }
     }
 
     class Bridge {
+        @JavascriptInterface public boolean playAsset(String path, String rate, String id) {
+            float r = 1f; int i = 0; try { r = Float.parseFloat(rate); i = Integer.parseInt(id); } catch (Throwable t) { }
+            final float fr = Math.max(0.5f, Math.min(1.5f, r)); final int fi = i; final boolean[] ok = { false };
+            final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> { ok[0] = playAsset0(path, fr, fi); l.countDown(); });
+            try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (Throwable t) { }
+            return ok[0];
+        }
+        @JavascriptInterface public void stopAsset() { runOnUiThread(() -> stopClip()); }
         @JavascriptInterface public void speak(String t) { say(t, "ar", 0.85f); }
         @JavascriptInterface public boolean available() { return ttsReady; }
         @JavascriptInterface public void speakLang(String t, String lang) { say(t, lang, "ar".equals(lang) ? 0.85f : 0.7f); }
@@ -243,6 +285,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopClip();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         for (TextToSpeech e : extra) { try { e.shutdown(); } catch (Exception ex) { } }
         super.onDestroy();

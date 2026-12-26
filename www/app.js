@@ -119,9 +119,19 @@ function speak(text, lang = 'ar') {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t); u.lang = TTS_LANG[lang] || 'ar-SA'; u.rate = rate;
     const vs = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang));
+    // لَا نَقْرَأُ الْعَرَبِيَّةَ بِصَوْتٍ فَرَنْسِيٍّ أَوْ إِنْجِلِيزِيٍّ: إِنْ لَمْ يُوجَدْ صَوْتٌ عَرَبِيٌّ فِي الْمُتَصَفِّحِ نَصْمُتُ وَنُنَبِّهُ مَرَّةً وَاحِدَةً
+    if (!vs.length && speechSynthesis.getVoices().length) { if (!window.__noVoiceWarned) { window.__noVoiceWarned = 1; webVoiceHelp(lang); } return; }
     const v = vs.find(v => /en-GB|fr-FR/i.test(v.lang) && !/compact/i.test(v.name)) || vs[0]; if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) { }
+}
+function webVoiceHelp(lang) {
+  const nm = { ar: 'الْعَرَبِيَّة', fr: 'الْفَرَنْسِيَّة', en: 'الْإِنْجِلِيزِيَّة' }[lang] || lang;
+  const box = h('div', { class: 'panel', style: 'position:fixed;left:12px;right:12px;bottom:12px;z-index:50;text-align:right;box-shadow:0 6px 24px rgba(0,0,0,.25)' },
+    h('b', null, '🔇 لَا يُوجَدُ صَوْتٌ لِـ' + nm + ' فِي هَذَا الْمُتَصَفِّحِ'),
+    h('p', { class: 'note', style: 'margin:6px 0' }, 'لِتَسْمَعَ الصَّوْتَ: اسْتَعْمِلِ التَّطْبِيقَ الْمُثَبَّتَ فِي الْهَاتِفِ، أَوِ افْتَحِ الرَّابِطَ فِي Chrome بَعْدَ تَثْبِيتِ صَوْتِ ' + nm + ' مِنْ إِعْدَادَاتِ «تَحْوِيلُ النَّصِّ إِلَى كَلَامٍ».'),
+    h('button', { class: 'chip', onclick: () => box.remove() }, 'حَسَنًا'));
+  document.body.append(box);
 }
 /* دليل تَثْبِيتُ الصَّوْتَ العربي عندما لَا يجده التَّطْبِيقُ فِي الْهَاتِفُ */
 function voiceHelp(st) {
